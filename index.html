@@ -1,0 +1,4641 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>账单净界 BillMergeSafe - 微信支付宝账单本地合并、去乱码、退款对冲与钱迹/Beancount转换工具</title>
+  <meta name="description" content="账单净界 BillMergeSafe：100%浏览器本地内存运行的微信+支付宝年度账单合并清洗工具。内置原生GB18030解码自动消除支付宝CSV乱码，智能剥离零钱通/余额宝/还信用卡中性交易，跨月与部分退款自动对冲，一键导出四合一透视Excel(.xlsx)、钱迹App标准CSV、随手记与Beancount复式账本。零字节上传外网，Mac/Windows双击即用。">
+  <meta name="keywords" content="微信支付宝账单合并Excel,支付宝csv打开乱码记账整理,钱迹微信支付宝账单转换器,微信账单导出退款对冲工具,离线账单清洗不上传隐私,Mac微信支付宝账单合并,Beancount微信支付宝导入,年度个人账单消费统计工具">
+  <link rel="canonical" href="https://changfubai.github.io/bill-merge-safe/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="账单净界 BillMergeSafe - 微信支付宝账单本地合并、去乱码、退款对冲与钱迹/Beancount转换工具">
+  <meta property="og:description" content="100%本地内存处理个人敏感流水，拔网线可用。一键合并微信XLSX/CSV与支付宝GBK账单，剔除零钱通与还信用卡虚增水分，跨月退款自动冲抵，直出Excel透视表、钱迹CSV与Beancount账本。">
+  <meta property="og:url" content="https://changfubai.github.io/bill-merge-safe/">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "账单净界 BillMergeSafe 微信支付宝账单离线合并对冲工具",
+        "operatingSystem": "Windows, macOS, Linux (Chrome, Edge, Safari, Firefox)",
+        "applicationCategory": "FinanceApplication",
+        "offers": [
+          { "@type": "Offer", "name": "个人极速离线完整版", "price": "9.90", "priceCurrency": "CNY", "availability": "https://schema.org/InStock" },
+          { "@type": "Offer", "name": "家庭双人合账+钱迹/Beancount全格式终身包", "price": "19.90", "priceCurrency": "CNY", "availability": "https://schema.org/InStock" }
+        ],
+        "description": "零外部依赖的单文件离线HTML5个人与家庭账单清洗工具，解决支付宝GBK乱码、零钱通/还信用卡虚高支出、跨月退款不对冲及钱迹/Beancount/Excel一键转换痛点。"
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "我的微信和支付宝个人账单流水会上传到服务器吗？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "绝不上传任何一字节！账单净界 100% 在您本地电脑浏览器的内存中直接解析与导出（F12 Network 面板零请求）。购买离线单文件版后，您可以直接关闭 Wi-Fi 或拔掉网线物理断网使用。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "苹果 Mac 电脑或免费版 WPS 没有 VBA 宏、也没装 Python 能用吗？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "完全零安装！正式版仅为一个不到 150KB 的独立 .html 单文件，Mac 自带 Safari/Chrome 与 Windows 自带 Edge/Chrome 双击秒开，无需配置任何运行环境或宏插件。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "为什么我自己用 Excel 统计出来的年支出比真实花销高出好几万？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "因为原始账单里混入了大量「零钱通/余额宝转入转出」「信用卡与花呗还款」「提现充值」以及「双11跨月退货退款」。账单净界会自动剥离中性资金流转，并按商户单号跨月精准冲抵全额与部分退款，还原分毫不差的真实净支出。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "支持直接导入「钱迹 App」和「Beancount」吗？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "原生支持！内置 230+ 国内高频商户智能分类库，一键导出钱迹官方标准 11 列 UTF-8 BOM CSV、随手记兼容 CSV、四工作表透视 .xlsx 以及自动生成 open 账户指令的 Beancount (.bean) 复式账本。"
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <style>/* 账单净界 BillMergeSafe v1.0 — Zero-Dependency Financial Privacy Cockpit UI */
+:root {
+  --bg: #f4f7f6;
+  --surface: #ffffff;
+  --surface-alt: #f8fafc;
+  --ink: #0f172a;
+  --ink-secondary: #334155;
+  --muted: #64748b;
+  --border: #e2e8f0;
+  --brand: #0f766e;
+  --brand-dark: #115e59;
+  --brand-light: #ecfdf5;
+  --brand-border: #a7f3d0;
+  --wechat: #16a34a;
+  --wechat-bg: #dcfce7;
+  --alipay: #0284c7;
+  --alipay-bg: #e0f2fe;
+  --amber: #d97706;
+  --amber-bg: #fef3c7;
+  --amber-border: #fde68a;
+  --violet: #7c3aed;
+  --violet-bg: #f3e8ff;
+  --danger: #dc2626;
+  --danger-bg: #fee2e2;
+  --radius: 12px;
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 6px 18px rgba(15, 23, 42, 0.08);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.55;
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--brand);
+  text-decoration: none;
+}
+
+.topbar {
+  background: #0b192c;
+  color: #fff;
+  padding: 11px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  position: sticky;
+  top: 0;
+  z-index: 40;
+}
+
+.brand-wrap {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.brand-logo {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #10b981, #0f766e);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 17px;
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(16, 185, 129, 0.35);
+}
+
+.brand-title {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+}
+
+.brand-sub {
+  font-size: 11.5px;
+  color: #94a3b8;
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.pill-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.pill-privacy {
+  background: rgba(16, 185, 129, 0.14);
+  color: #6ee7b7;
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.pill-trial {
+  background: rgba(245, 158, 11, 0.18);
+  color: #fcd34d;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+}
+
+.pill-pro {
+  background: linear-gradient(90deg, #059669, #0d9488);
+  color: #fff;
+}
+
+.btn-top-upgrade {
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  color: #fff !important;
+  font-weight: 700;
+  font-size: 12.5px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  box-shadow: 0 2px 8px rgba(245, 158, 11, 0.35);
+  transition: transform 0.15s ease;
+}
+
+.btn-top-upgrade:hover {
+  transform: translateY(-1px);
+}
+
+.container {
+  max-width: 1260px;
+  margin: 0 auto;
+  padding: 18px 20px 56px;
+}
+
+.hero-banner {
+  background: linear-gradient(135deg, #0f3d3e 0%, #0f766e 60%, #115e59 100%);
+  color: #fff;
+  border-radius: 14px;
+  padding: 20px 24px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  box-shadow: var(--shadow-md);
+}
+
+.hero-banner h1 {
+  font-size: 21px;
+  font-weight: 800;
+  margin-bottom: 6px;
+  letter-spacing: 0.2px;
+}
+
+.hero-banner p {
+  font-size: 13.5px;
+  color: #d1fae5;
+  max-width: 790px;
+}
+
+.hero-points {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 11px;
+}
+
+.hero-points span {
+  background: rgba(255, 255, 255, 0.13);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  padding: 3px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  color: #ecfdf5;
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 15px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.btn-primary {
+  background: var(--brand);
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background: var(--brand-dark);
+}
+
+.btn-amber {
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  color: #fff;
+  box-shadow: 0 3px 10px rgba(217, 119, 6, 0.28);
+}
+
+.btn-amber:hover {
+  filter: brightness(1.05);
+}
+
+.btn-outline {
+  background: #fff;
+  color: var(--ink-secondary);
+  border-color: var(--border);
+}
+
+.btn-outline:hover {
+  border-color: var(--brand);
+  color: var(--brand);
+  background: var(--brand-light);
+}
+
+.btn-soft {
+  background: var(--brand-light);
+  color: var(--brand-dark);
+  border-color: var(--brand-border);
+}
+
+.btn-soft:hover {
+  background: #d1fae5;
+}
+
+.btn-sm {
+  padding: 5px 10px;
+  font-size: 12px;
+  border-radius: 6px;
+}
+
+/* Upload & Member Strip */
+.upload-card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  padding: 16px 18px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow-sm);
+}
+
+.upload-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.member-bar {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.member-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.member-chip {
+  padding: 4px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  cursor: pointer;
+}
+
+.member-chip.active {
+  background: var(--brand);
+  color: #fff;
+  border-color: var(--brand);
+}
+
+.member-custom-input {
+  width: 105px;
+  padding: 4px 9px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 12px;
+}
+
+.sample-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.dropzone {
+  border: 2px dashed #94a3b8;
+  background: linear-gradient(180deg, #f8fafc 0%, #f0fdfa 100%);
+  border-radius: 11px;
+  padding: 22px 18px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.dropzone:hover,
+.dropzone.dragover {
+  border-color: var(--brand);
+  background: #ecfdf5;
+}
+
+.dropzone-title {
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 5px;
+}
+
+.dropzone-sub {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.file-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.file-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+}
+
+.tag-wx {
+  background: var(--wechat-bg);
+  color: #15803d;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-weight: 700;
+  font-size: 11px;
+}
+
+.tag-ali {
+  background: var(--alipay-bg);
+  color: #0369a1;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-weight: 700;
+  font-size: 11px;
+}
+
+.tag-gbk {
+  background: #fef3c7;
+  color: #b45309;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-weight: 600;
+  font-size: 11px;
+}
+
+.tag-cross {
+  background: var(--amber-bg);
+  color: #b45309;
+  border: 1px solid var(--amber-border);
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.tag-neutral {
+  background: var(--violet-bg);
+  color: var(--violet);
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* Guide Drawer */
+.guide-drawer {
+  display: none;
+  margin-top: 12px;
+  padding: 14px 16px;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 12.5px;
+}
+
+.guide-drawer.open {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 14px;
+}
+
+/* Alerts & Banners */
+.alert-box {
+  display: none;
+  padding: 11px 15px;
+  border-radius: 10px;
+  margin-bottom: 14px;
+  font-size: 13px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.alert-box.visible {
+  display: flex;
+}
+
+.alert-amber {
+  background: #fffbeb;
+  border: 1px solid #fcd34d;
+  color: #92400e;
+}
+
+.alert-danger {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+}
+
+/* KPI Grid */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 13px;
+  margin-bottom: 16px;
+}
+
+@media (max-width: 980px) {
+  .kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .kpi-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  box-shadow: var(--shadow-sm);
+}
+
+.kpi-card.highlight {
+  border-color: #6ee7b7;
+  background: linear-gradient(180deg, #ffffff 0%, #f0fdf4 100%);
+}
+
+.kpi-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.kpi-value {
+  font-size: 23px;
+  font-weight: 800;
+  color: var(--ink);
+  margin: 5px 0 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.kpi-sub {
+  font-size: 11.5px;
+  color: var(--ink-secondary);
+}
+
+.kpi-sub-green {
+  color: #047857;
+  font-weight: 600;
+}
+
+/* Quick Export Strip */
+.quick-export-strip {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 11px 16px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  box-shadow: var(--shadow-sm);
+}
+
+/* Tabs */
+.tabs-nav {
+  display: flex;
+  gap: 6px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 16px;
+  overflow-x: auto;
+}
+
+.tab-btn {
+  padding: 10px 16px;
+  background: transparent;
+  border: none;
+  border-bottom: 3px solid transparent;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--muted);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.tab-btn:hover {
+  color: var(--ink);
+}
+
+.tab-btn.active {
+  color: var(--brand);
+  border-bottom-color: var(--brand);
+}
+
+.tab-pane {
+  display: none;
+}
+
+.tab-pane.active {
+  display: block;
+}
+
+/* Dashboard Charts Grid */
+.dash-grid {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 16px;
+}
+
+@media (max-width: 960px) {
+  .dash-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.panel-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 16px;
+}
+
+.panel-title {
+  font-size: 14.5px;
+  font-weight: 700;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cat-row {
+  margin-bottom: 9px;
+}
+
+.cat-row-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12.5px;
+  margin-bottom: 3px;
+}
+
+.cat-bar-track {
+  height: 8px;
+  background: #f1f5f9;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.cat-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #0f766e, #10b981);
+  border-radius: 999px;
+}
+
+.latte-box {
+  background: linear-gradient(135deg, #fffbeb, #fef3c7);
+  border: 1px solid #fde68a;
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* Filter & Data Table */
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+  align-items: center;
+}
+
+.filter-bar select,
+.filter-bar input {
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  font-size: 12.5px;
+  background: #fff;
+  color: var(--ink);
+}
+
+.table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #fff;
+}
+
+table.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+
+table.data-table th {
+  background: #f8fafc;
+  color: var(--ink-secondary);
+  font-weight: 700;
+  text-align: left;
+  padding: 9px 11px;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+table.data-table td {
+  padding: 8px 11px;
+  border-bottom: 1px solid #f1f5f9;
+  vertical-align: middle;
+}
+
+table.data-table tr:hover td {
+  background: #f8fafc;
+}
+
+.amt-exp {
+  font-weight: 700;
+  color: #0f172a;
+  font-variant-numeric: tabular-nums;
+}
+
+.amt-inc {
+  font-weight: 700;
+  color: #059669;
+  font-variant-numeric: tabular-nums;
+}
+
+.amt-strike {
+  text-decoration: line-through;
+  color: #94a3b8;
+  font-size: 11px;
+  margin-left: 4px;
+}
+
+.inline-cat-select {
+  padding: 3px 6px;
+  border-radius: 6px;
+  border: 1px solid #cbd5e1;
+  font-size: 12px;
+  background: #fff;
+  cursor: pointer;
+}
+
+/* Export Cards */
+.export-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 14px;
+}
+
+.export-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.export-card.featured {
+  border-color: #34d399;
+  background: linear-gradient(180deg, #ffffff 0%, #ecfdf5 100%);
+}
+
+/* SEO & Pricing Sections */
+.seo-section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 26px 24px;
+  margin-top: 24px;
+  box-shadow: var(--shadow-sm);
+}
+
+.seo-section h2 {
+  font-size: 19px;
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+
+.seo-lead {
+  color: var(--muted);
+  font-size: 13.5px;
+  margin-bottom: 18px;
+}
+
+.compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.compare-table th,
+.compare-table td {
+  padding: 11px 13px;
+  border: 1px solid var(--border);
+  text-align: left;
+}
+
+.compare-table th {
+  background: #f8fafc;
+}
+
+.compare-table .highlight-col {
+  background: #ecfdf5;
+  color: #065f46;
+  font-weight: 700;
+}
+
+.pricing-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 18px;
+  margin-top: 16px;
+}
+
+.price-card {
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  padding: 22px;
+  background: #fff;
+  position: relative;
+}
+
+.price-card.popular {
+  border-color: var(--brand);
+  background: linear-gradient(180deg, #ffffff 0%, #f0fdfa 100%);
+  box-shadow: var(--shadow-md);
+}
+
+.popular-ribbon {
+  position: absolute;
+  top: -12px;
+  right: 18px;
+  background: var(--brand);
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 3px 11px;
+  border-radius: 999px;
+}
+
+.price-tag {
+  font-size: 32px;
+  font-weight: 900;
+  color: var(--ink);
+  margin: 10px 0;
+}
+
+.price-tag small {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.price-list {
+  list-style: none;
+  margin: 14px 0 18px;
+  font-size: 13px;
+}
+
+.price-list li {
+  margin-bottom: 8px;
+}
+
+/* Modal & Toast */
+.modal-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.58);
+  z-index: 100;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.modal-backdrop.open {
+  display: flex;
+}
+
+.modal-card {
+  background: #fff;
+  border-radius: 14px;
+  max-width: 540px;
+  width: 100%;
+  padding: 24px;
+  box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
+}
+
+.toast {
+  position: fixed;
+  bottom: 22px;
+  right: 22px;
+  background: #0f172a;
+  color: #fff;
+  padding: 10px 16px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: var(--shadow-md);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(10px);
+  transition: all 0.2s ease;
+  z-index: 120;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-wrap">
+      <div class="brand-logo">净</div>
+      <div>
+        <div class="brand-title">账单净界 BillMergeSafe <span style="font-weight:400;font-size:12px;color:#94a3b8;">v1.0</span></div>
+        <div class="brand-sub">微信 + 支付宝账单本地隐私合并 · 跨月退款对冲 · 钱迹 / Beancount / Excel 离线工作台</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span class="pill-badge pill-privacy">🔒 100%本地内存运算 · 0字节上传</span>
+       <span class="pill-badge pill-trial">⚡ 在线体验版（限预览前 50 条）</span>
+       <a href="#buy" class="btn-top-upgrade">🔥 下载离线无限制完整版 ¥9.90 →</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero-banner">
+        <div>
+          <h1>微信 + 支付宝年度账单「零上传」本地合并、退款对冲与记账清洗器</h1>
+          <p>个人财务流水绝不上传第三方网站！无需安装 Python、不依赖 Mac/WPS 失效宏，<strong>100% 在本地浏览器内存</strong>消除支付宝 GBK 乱码、剥离零钱通/还信用卡水分、跨月冲抵退货退款，一键导出 <strong>多表透视 Excel / 钱迹 CSV / Beancount</strong>。</p>
+          <div class="hero-points">
+            <span>✅ 原生 GB18030 解码消支付宝乱码</span>
+            <span>✅ 零钱通 / 余额宝 / 还信用卡智能剥离</span>
+            <span>✅ 跨月退款 & 一单多退精准对冲</span>
+            <span>✅ 夫妻双人合账自动抵消内部转账</span>
+            <span>✅ 直出 .xlsx / 钱迹 / 随手记 / Beancount</span>
+          </div>
+        </div>
+        <div>
+          <a href="#buy" class="btn btn-amber" style="padding:12px 20px;font-size:14px;">📦 获取无限制离线单文件版 (¥9.90)</a>
+        </div>
+      </section>
+
+    <!-- Upload & Family Member Tagging Card -->
+    <section class="upload-card">
+      <div class="upload-header">
+        <div class="member-bar">
+          <span class="member-label">👤 当前拖入账单归属：</span>
+          <button type="button" class="member-chip active" data-member="本人">本人 (默认)</button>
+          <button type="button" class="member-chip" data-member="伴侣">💑 伴侣/配偶</button>
+          <button type="button" class="member-chip" data-member="CUSTOM">✏️ 自定义昵称</button>
+          <input type="text" id="custom-member-input" class="member-custom-input" placeholder="如: 老婆/老公" style="display:none;">
+        </div>
+        <div class="sample-actions">
+          <button type="button" id="btn-load-sample" class="btn btn-sm btn-soft">⚡ 一键载入「微信+支付宝GBK跨月对冲」样本</button>
+          <button type="button" id="btn-load-family-sample" class="btn btn-sm btn-outline">💑 载入「夫妻双人合账」样本</button>
+          <button type="button" id="btn-toggle-guide" class="btn btn-sm btn-outline">📖 手机怎么导出账单？</button>
+          <button type="button" id="btn-clear-all" class="btn btn-sm btn-outline">🗑️ 清空</button>
+        </div>
+      </div>
+
+      <div id="bill-dropzone" class="dropzone">
+        <input type="file" id="bill-file-input" multiple accept=".csv,.xlsx,.tsv,.zip,.txt" style="display:none;">
+        <div class="dropzone-title">📥 点击选择或将「微信账单 (.csv / .xlsx) + 支付宝账单 (.csv)」直接拖入此处</div>
+        <div class="dropzone-sub">支持一次或分批拖入多份月度/年度账单 · 自动修复支付宝 GB18030 乱码 · 自动剥离前 16~25 行说明头 · 重叠日期自动按单号去重</div>
+      </div>
+
+      <div id="loaded-files-bar" class="file-pills"></div>
+
+      <div id="export-guide-drawer" class="guide-drawer">
+        <div>
+          <strong style="color:#15803d;">🟢 微信支付导出账单步骤（约 15 秒）：</strong>
+          <ol style="padding-left:18px;margin-top:5px;color:#334155;">
+            <li>打开微信 ➔ <strong>我</strong> ➔ <strong>服务</strong> ➔ <strong>钱包</strong> ➔ 右上角 <strong>账单</strong>；</li>
+            <li>点击右上角 <strong>常见问题</strong> ➔ <strong>下载账单</strong> ➔ 选择 <strong>用于个人对账</strong>（切勿选PDF盖章版，选个人对账才能发可计算的表格！）；</li>
+            <li>选择时间范围并填入邮箱，收到邮件后用微信提示的 6 位密码解压出 <code>.xlsx</code> 或 <code>.csv</code> 拖入上方即可。</li>
+          </ol>
+        </div>
+        <div>
+          <strong style="color:#0369a1;">🔵 支付宝导出 CSV 账单步骤（约 15 秒）：</strong>
+          <ol style="padding-left:18px;margin-top:5px;color:#334155;">
+            <li>打开支付宝 ➔ <strong>我的</strong> ➔ <strong>账单</strong> ➔ 点击右上角 <strong>···</strong> ➔ <strong>开具交易流水证明</strong>；</li>
+            <li>选择 <strong>用于个人对账</strong> ➔ 自定义时间范围（可跨年选整年）➔ 格式默认即为 <strong>CSV</strong> 发送至邮箱；</li>
+            <li>用支付宝显示的 6 位密码解压出 <code>.csv</code> 文件（<strong>千万别用 Excel 保存以免破坏单号</strong>），直接原件拖入上方自动消除乱码！</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <div id="warning-banner" class="alert-box alert-danger"></div>
+    <div id="trial-limit-alert" class="alert-box alert-amber">
+        <div>
+          <strong>⚡ 在线体验版限额提示：</strong>已成功在本地解析并合并 <strong id="trial-total-detected">0</strong> 条有效收支流水！当前在线体验版免费展示前 <strong>50 条</strong> 清洗结果，获取离线单文件完整版即可解锁全年上万条无限制合并与全格式导出。
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" id="btn-trial-preview-csv" class="btn btn-sm btn-outline">📥 免费下载前50条预览CSV</button>
+          <a href="#buy" class="btn btn-sm btn-amber">🔥 解锁无限制离线完整版 ¥9.90 →</a>
+        </div>
+      </div>
+    <div id="fuzzy-refund-bar" class="alert-box alert-amber"></div>
+
+    <!-- 4 Core Financial KPIs -->
+    <section class="kpi-grid">
+      <div class="kpi-card highlight">
+        <div class="kpi-label"><span>💸 真实净支出 (已冲抵退款/去水分)</span></div>
+        <div id="kpi-net-expense" class="kpi-value">¥0.00</div>
+        <div id="kpi-expense-sub" class="kpi-sub">拖入账单立算分毫不差的真实花销</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label"><span>💰 真实净收入 & 储蓄率</span></div>
+        <div id="kpi-net-income" class="kpi-value">¥0.00</div>
+        <div id="kpi-income-sub" class="kpi-sub">净结余 ¥0.00 · 储蓄率 0%</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label"><span>🔄 跨月/全部分退款自动对冲</span></div>
+        <div id="kpi-hedged-refund" class="kpi-value">¥0.00</div>
+        <div id="kpi-refund-sub" class="kpi-sub">按商户单号与词干自动冲抵原消费</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label"><span>🛡️ 中性交易智能剥离 (不计收支)</span></div>
+        <div id="kpi-neutral-total" class="kpi-value">¥0.00</div>
+        <div id="kpi-neutral-sub" class="kpi-sub">零钱通 / 余额宝 / 还信用卡 / 提现</div>
+      </div>
+    </section>
+
+    <!-- One-Row Quick Export Bar -->
+    <section class="quick-export-strip">
+      <div style="font-size:13px;font-weight:700;color:#0f172a;">
+        📤 清洗完毕一步导出：
+        <span style="font-weight:400;color:#64748b;font-size:12px;">全部文件均带 UTF-8 BOM 防乱码与 32 位长单号防科学计数法保护</span>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-sm btn-primary" data-export="xlsx">📊 导出四合一透视 Excel (.xlsx)</button>
+        <button type="button" class="btn btn-sm btn-soft" data-export="qianji">📱 导出「钱迹 App」标准 CSV</button>
+        <button type="button" class="btn btn-sm btn-outline" data-export="beancount">📒 导出 Beancount (.bean)</button>
+        <button type="button" class="btn btn-sm btn-outline" data-export="suishouji">📓 随手记 CSV</button>
+        <button type="button" class="btn btn-sm btn-outline" data-export="clean_csv">📄 纯净合并 CSV</button>
+      </div>
+    </section>
+
+    <!-- Main Workbench 4 Tabs -->
+    <nav class="tabs-nav">
+      <button type="button" class="tab-btn active" data-tab="tab-dashboard">📊 1. 年度/月度消费驾驶舱</button>
+      <button type="button" class="tab-btn" data-tab="tab-ledger">🧾 2. 净收支清洗明细 & 改分类记忆</button>
+      <button type="button" class="tab-btn" data-tab="tab-audit">🛡️ 3. 跨月退款对冲 & 中性剥离审计</button>
+      <button type="button" class="tab-btn" data-tab="tab-export">📤 4. 多格式导出与分类规则库</button>
+    </nav>
+
+    <!-- Tab 1: Visual Cockpit -->
+    <section id="tab-dashboard" class="tab-pane active">
+      <div id="family-split-panel" class="panel-card" style="display:none;"></div>
+      <div class="dash-grid">
+        <div>
+          <div class="panel-card">
+            <div class="panel-title">
+              <span>📈 月度真实净支出 vs 净收入趋势（已剥离理财与还款虚增）</span>
+              <span style="font-size:11.5px;color:#64748b;font-weight:500;">纯本地矢量渲染</span>
+            </div>
+            <div id="svg-monthly-chart"></div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-title">
+              <span>🔥 Top 剁手商户排行榜</span>
+              <span style="font-size:11.5px;color:#64748b;font-weight:500;">按冲抵退款后真实净支出排序</span>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr><th>排名 & 交易对方</th><th>所属分类</th><th>消费频次</th><th>累计净消费</th></tr>
+                </thead>
+                <tbody id="top-merchants-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="panel-card">
+            <div class="panel-title">
+              <span>🍩 一级消费分类净支出占比</span>
+              <span style="font-size:11.5px;color:#64748b;font-weight:500;">内置 230+ 国内高频商户词库</span>
+            </div>
+            <div id="cat-breakdown-list"></div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-title"><span>☕ 「拿铁因子」高频小额消费雷达</span></div>
+            <div class="latte-box">
+              <div>
+                <div style="font-size:12px;color:#92400e;font-weight:700;margin-bottom:3px;">不知不觉溜走的零花钱（单笔 ≤ ¥35 咖啡奶茶/外卖/零食便利店）</div>
+                <div id="latte-summary-text" style="font-size:13px;color:#78350f;">暂无数据</div>
+              </div>
+            </div>
+            <div style="font-size:12px;color:#64748b;">
+              💡 小贴士：在「2. 净收支清洗明细」标签页直接下拉修改任意商户的分类，工具会自动记住该商户名称并在本地长期生效！
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 2: Cleaned Ledger & Inline Category Editor -->
+    <section id="tab-ledger" class="tab-pane">
+      <div class="panel-card">
+        <div class="panel-title">
+          <span>🧾 合并清洗后净收支流水表（支持一键改分类自动记忆、一键移入中性不计）</span>
+          <span id="ledger-count-summary" style="font-size:12px;color:#0f766e;font-weight:700;">共 0 条明细</span>
+        </div>
+
+        <div class="filter-bar">
+          <select id="flt-month"><option value="ALL">全部月份</option></select>
+          <select id="flt-platform">
+            <option value="ALL">全部平台</option>
+            <option value="WECHAT">微信支付</option>
+            <option value="ALIPAY">支付宝</option>
+          </select>
+          <select id="flt-member"><option value="ALL">全部成员</option></select>
+          <select id="flt-direction">
+            <option value="ALL">全部收支</option>
+            <option value="支出">仅看支出</option>
+            <option value="收入">仅看收入</option>
+          </select>
+          <select id="flt-category"><option value="ALL">全部分类</option></select>
+          <select id="sel-refund-mode" title="切换退款处理方式">
+            <option value="OFFSET_ORIGINAL">退款模式：冲抵原消费净额 (推荐)</option>
+            <option value="KEEP_SEPARATE">退款模式：保留独立退款收入</option>
+          </select>
+          <input type="text" id="flt-keyword" placeholder="🔍 搜商户 / 商品名 / 单号..." style="min-width:180px;flex:1;">
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>交易时间</th>
+                <th>平台 & 成员</th>
+                <th>交易对方</th>
+                <th>商品说明 & 退款对冲</th>
+                <th>智能分类 (改一次永久记住)</th>
+                <th>真实净额</th>
+                <th>支付账户</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="ledger-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 3: Refund Hedging & Neutral Stripping Audit -->
+    <section id="tab-audit" class="tab-pane">
+      <div class="panel-card">
+        <div class="panel-title">
+          <span>🔄 跨月 / 全额 / 一单多退自动对冲核销台账</span>
+          <span style="font-size:12px;color:#64748b;">每一分冲抵均可溯源审计，拒绝糊涂账</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>原消费时间</th>
+                <th>退款时间</th>
+                <th>平台 & 商户</th>
+                <th>原单金额</th>
+                <th>本次对冲退款</th>
+                <th>冲抵后真实净支出</th>
+                <th>匹配核销依据</th>
+              </tr>
+            </thead>
+            <tbody id="audit-refund-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-title">
+          <span>🛡️ 已自动剥离的中性交易（零钱通 / 余额宝 / 信用卡花呗还款 / 提现 / 夫妻互转）</span>
+          <span style="font-size:12px;color:#64748b;">如有特殊条目需算作收支，点右侧按钮一键恢复</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>交易时间</th>
+                <th>平台 & 成员</th>
+                <th>剥离原因</th>
+                <th>交易对方 & 说明</th>
+                <th>流转金额</th>
+                <th>账户</th>
+                <th>手动调整</th>
+              </tr>
+            </thead>
+            <tbody id="audit-neutral-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 4: Multi-Ecosystem Export & Rule Pack Manager -->
+    <section id="tab-export" class="tab-pane">
+      <div class="export-grid">
+        <div class="export-card featured">
+          <div>
+            <div style="font-weight:800;font-size:15px;margin-bottom:6px;">📊 1. 四合一多工作表精算 Excel (.xlsx)</div>
+            <p style="font-size:12.5px;color:#334155;">原生生成含 <strong>年度月度透视汇总、净收支明细、退款对冲核销表、中性流水归档表</strong> 4 个 Sheet 的标准工作簿，自带冻结表头、自动筛选下拉框与长单号保护，Mac Numbers / Windows Excel / WPS 双击直开！</p>
+          </div>
+          <button type="button" class="btn btn-primary" data-export="xlsx">📥 立即下载四合一精算 .xlsx</button>
+        </div>
+
+        <div class="export-card">
+          <div>
+            <div style="font-weight:800;font-size:15px;margin-bottom:6px;">📱 2. 「钱迹 App」官方标准导入 CSV</div>
+            <p style="font-size:12.5px;color:#334155;">严格遵循钱迹 11 列标准表头（时间/分类/二级分类/类型/金额/账户1/账户2/备注/账单标签），自动附上跨月对冲与家庭成员标签，手机端一键导入零报错。</p>
+            <label style="display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12px;color:#475569;cursor:pointer;">
+              <input type="checkbox" id="chk-qianji-neutral"> 同时将零钱通/还信用卡作为「转账」类型导出
+            </label>
+          </div>
+          <button type="button" class="btn btn-soft" data-export="qianji">📥 下载钱迹标准导入 .csv</button>
+        </div>
+
+        <div class="export-card">
+          <div>
+            <div style="font-weight:800;font-size:15px;margin-bottom:6px;">📒 3. Beancount 复式记账账本 (.bean)</div>
+            <p style="font-size:12.5px;color:#334155;">极客与家庭复式记账首选！自动声明 <code>2020-01-01 open</code> 资产/信用卡负债/十级费用科目，每一笔正负双分录 100% 平衡，完美兼容 Fava 看板查询。</p>
+          </div>
+          <button type="button" class="btn btn-outline" data-export="beancount">📥 下载 Beancount (.bean)</button>
+        </div>
+
+        <div class="export-card">
+          <div>
+            <div style="font-weight:800;font-size:15px;margin-bottom:6px;">📓 4. 随手记 & 纯净合并总表 CSV</div>
+            <p style="font-size:12.5px;color:#334155;">兼容随手记 Web/App 账单导入格式，或导出包含原单号、商户单号、冲抵前后金额对比的 UTF-8 BOM 纯净总表供自由二次分析。</p>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="btn btn-outline" style="flex:1;" data-export="suishouji">随手记 .csv</button>
+            <button type="button" class="btn btn-outline" style="flex:1;" data-export="clean_csv">纯净总表 .csv</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-card" style="margin-top:16px;">
+        <div class="panel-title">
+          <span>🧠 本地商户智能分类记忆库（当前已自定义记忆 <strong id="custom-rule-count">0</strong> 条规则）</span>
+        </div>
+        <p style="font-size:12.5px;color:#475569;margin-bottom:12px;">
+          您在明细表修改过的商户分类会自动保存在当前浏览器的本地存储中。您也可以将规则导出为 <code>.json</code> 备份，或一键导入全能包附赠的《国内高频商户智能分类增强规则包 Pro 扩展版.json》。
+        </p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <input type="file" id="rules-file-input" accept=".json" style="display:none;">
+          <button type="button" id="btn-import-rules" class="btn btn-sm btn-soft">📂 导入 JSON 分类规则包</button>
+          <button type="button" id="btn-export-rules" class="btn btn-sm btn-outline">💾 导出我的自定义规则 (.json)</button>
+        </div>
+      </div>
+    </section>
+
+    
+    <!-- Why BillMergeSafe Comparison -->
+    <section class="seo-section" id="why-local">
+      <h2>为什么年度复盘与记账达人都选择「账单净界离线单文件版」？</h2>
+      <p class="seo-lead">全年几千条微信支付宝流水涵盖您的工资、存款、居住小区、就医记录与人脉往来，隐私安全与数据准确缺一不可。</p>
+      <div style="overflow-x:auto;">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th>核心维度</th>
+              <th class="highlight-col">🏆 账单净界 BillMergeSafe 离线单文件</th>
+              <th>在线账单转换网站 / 小程序</th>
+              <th>网上流传的 Excel VBA 宏 / Python 脚本</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>个人财务隐私安全</strong></td>
+              <td class="highlight-col">100% 本地内存运行，0 字节外传，可拔网线断网使用</td>
+              <td>需上传原始账单至陌生服务器，极易泄露收入与隐私</td>
+              <td>本地运行，但下载不明 exe/宏存在木马风险</td>
+            </tr>
+            <tr>
+              <td><strong>支付宝乱码与微信 XLSX</strong></td>
+              <td class="highlight-col">内置 GB18030 原生解码 + 纯 JS XLSX 引擎，拖入即合</td>
+              <td>常需先手工用记事本转码并删掉前 25 行说明头</td>
+              <td>Mac Numbers / 免费版 WPS 无法运行 VBA 宏直接报错</td>
+            </tr>
+            <tr>
+              <td><strong>零钱通 / 余额宝 / 还信用卡</strong></td>
+              <td class="highlight-col">智能识别剥离并折叠归档，支持单笔一键切换计入/剔除</td>
+              <td>粗暴相加导致“年支出”虚高几万到几十万元</td>
+              <td>仅做简单表头拼接，无中性资金流转识别</td>
+            </tr>
+            <tr>
+              <td><strong>跨月退货 & 一单多次部分退款</strong></td>
+              <td class="highlight-col">按商户单号与词干跨月自动冲抵原单净额，无单号进人工确认队列</td>
+              <td>原单算支出、退款算收入，收支双向虚胖失真</td>
+              <td>几乎均无跨月退款与一单多退核销算法</td>
+            </tr>
+            <tr>
+              <td><strong>记账生态一键导入</strong></td>
+              <td class="highlight-col">直出 4-Sheet 透视 .xlsx + 钱迹标准 CSV + 随手记 + Beancount</td>
+              <td>仅给单一简陋表格，导入钱迹频频报列格式错误</td>
+              <td>需自己改代码写字段映射，折腾半天跑不通</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Pricing & Instant Delivery Section (#buy) -->
+    <section class="seo-section" id="buy">
+      <h2>📦 获取无条数限制「离线单文件正式版」（24h 自动发货 · 一次买断终身可用）</h2>
+      <p class="seo-lead">可在上方工作台先拖入您自己的真实账单免费预览前 50 条清洗与去乱码效果，满意后再入手完整离线包，零套路不踩坑。</p>
+      <div class="pricing-grid">
+        <div class="price-card popular">
+          <span class="popular-ribbon">🔥 个人年度复盘主力首选</span>
+          <h3>SKU-1 · 个人极速离线完整版</h3>
+          <div class="price-tag">¥9.90 <small>/ 一次买断 · 永久离线使用</small></div>
+          <p style="font-size:12.5px;color:#64748b;">适合个人年度/月度微信+支付宝账单合并复盘与导入记账 App</p>
+          <ul class="price-list">
+            <li>✅ <strong>BillMergeSafe-v1.0-Offline.html</strong> 离线正式版主程序（<strong>不限流水条数、不限文件数</strong>）</li>
+            <li>✅ 100% 零外部依赖，Windows / macOS 浏览器双击即开，物理断网可用</li>
+            <li>✅ 支付宝 GB18030 乱码自动修复 + 微信 CSV/XLSX 混合直读 + 跨文件自动去重</li>
+            <li>✅ 零钱通/余额宝/还信用卡中性剥离 + 跨月/一单多退精准对冲</li>
+            <li>✅ 全量解锁导出：<strong>四合一透视精算 .xlsx + 钱迹 CSV + 随手记 + Beancount</strong></li>
+            <li>✅ 附赠 30 秒图文上手指南 + 微信/支付宝脱敏实测样本包</li>
+          </ul>
+          <a id="mianbaoduo-checkout-btn" data-mbd-url="#buy" href="#buy" class="btn btn-primary" style="width:100%;padding:12px;font-size:14.5px;">⚡ 立即获取个人离线完整版 (¥9.90)</a>
+        </div>
+
+        <div class="price-card">
+          <h3>SKU-2 · 家庭双人合账 + 钱迹/Beancount 终身全能包</h3>
+          <div class="price-tag">¥19.90 <small>/ 含全套复盘看板模板 + 终身更新</small></div>
+          <p style="font-size:12.5px;color:#64748b;">适合夫妻/情侣双人家庭合账、储蓄率规划与钱迹/Beancount深度记账玩家</p>
+          <ul class="price-list">
+            <li>✅ <strong>包含 SKU-1 个人极速离线完整版全部无限制功能</strong></li>
+            <li>✅ <strong>《2027 个人与家庭年度收支预算与储蓄率复盘看板.xlsx》</strong>多表精算模板</li>
+            <li>✅ <strong>《Beancount 个人与家庭双人复式记账标准开账模板_2027.bean》</strong>（含 Fava 查询预设）</li>
+            <li>✅ <strong>《国内高频商户智能分类增强规则包 Pro 扩展版.json》</strong>（一键导入工作台）</li>
+            <li>✅ <strong>《钱迹与随手记多账户体系映射速查表.csv》</strong> + 夫妻内部互转自动抵消样本</li>
+            <li>✅ 后续微信/支付宝新账单格式适配与新版本<strong>终身免费更新权益</strong></li>
+          </ul>
+          <a id="mianbaoduo-sku2-btn" data-mbd-url="#buy" href="#buy" class="btn btn-amber" style="width:100%;padding:12px;font-size:14.5px;">💑 获取家庭合账+全套模板终身包 (¥19.90)</a>
+        </div>
+      </div>
+      <p style="margin-top:14px;font-size:12px;color:#64748b;">
+        💡 <strong>透明使用边界说明：</strong>1) 微信/支付宝从邮箱导出的账单若为带密码保护的加密 ZIP，请先用手机端提示的 6 位密码解压出内部的 .csv 或 .xlsx 后再拖入本工具；2) 本工具 100% 在本地浏览器运行，不连接任何银行或支付机构接口；3) 购买前均可在页面顶部免费实测验证，数字软件自动发货后不支持无理由退换。
+      </p>
+    </section>
+  </main>
+
+  <div id="upgrade-modal" class="modal-backdrop">
+        <div class="modal-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <h3 style="font-size:17.5px;">🔓 解锁全年无条数限制 · 离线单文件正式版</h3>
+            <button type="button" id="btn-close-upgrade" class="btn btn-sm btn-outline">✕</button>
+          </div>
+          <p id="upgrade-modal-reason" style="font-size:13.5px;color:#334155;margin-bottom:14px;">
+            在线体验版限免费预览合并前 50 条流水。获取离线完整版即可在本地断网无限处理全年上万条微信+支付宝账单！
+          </p>
+          <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:12px 14px;font-size:12.5px;margin-bottom:16px;">
+            <div>✅ <strong>一次买断仅 ¥9.90</strong>（不到一杯奶茶钱，省下每年数小时手工删行对账）</div>
+            <div>✅ 单个 <code>.html</code> 离线文件双击即用，拔掉网线 100% 保护全年财务隐私</div>
+            <div>✅ 全量导出 <strong>4-Sheet 透视 .xlsx / 钱迹标准 CSV / 随手记 / Beancount (.bean)</strong></div>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;">
+            <button type="button" onclick="document.getElementById('btn-trial-preview-csv').click();document.getElementById('upgrade-modal').classList.remove('open');" class="btn btn-outline">先下载前50条预览CSV</button>
+            <a href="#buy" class="btn btn-amber js-go-buy">🔥 查看 ¥9.90 / ¥19.90 自动发货方案 →</a>
+          </div>
+        </div>
+      </div>
+  <div id="app-toast" class="toast"></div>
+
+  <script>
+    const APP_CONFIG = {"edition":"WEB_TRIAL","isTrial":true,"maxTrialRows":50,"version":"1.0.0","landingUrl":"https://changfubai.github.io/bill-merge-safe/"};
+    const EMBEDDED_SAMPLES = {"wechatPersonalCsv":"微信支付账单明细,,,,,,,,,,\r\n微信昵称：[老公(阿白)],,,,,,,,,,\r\n起始时间：[2026-11-01 00:00:00] 终止时间：[2027-01-15 23:59:59],,,,,,,,,,\r\n导出类型：[全部],,,,,,,,,,\r\n导出时间：[2027-01-16 10:00:00],,,,,,,,,,\r\n ,,,,,,,,,,\r\n共14笔记录,,,,,,,,,,\r\n收入：1笔 18500.00元,,,,,,,,,,\r\n支出：11笔 16895.30元,,,,,,,,,,\r\n中性交易：2笔 7000.00元,,,,,,,,,,\r\n注：,,,,,,,,,,\r\n1. 充值/提现/理财通购买/零钱通存取/信用卡还款等交易，将计入中性交易,,,,,,,,,,\r\n2. 本明细仅作个人对账参考,,,,,,,,,,\r\n ,,,,,,,,,,\r\n----------------------微信支付账单明细列表--------------------,,,,,,,,,,\r\n ,,,,,,,,,,\r\n交易时间,交易类型,交易对方,商品,收/支,金额(元),支付方式,当前状态,交易单号,商户单号,备注\r\n2026-11-15 08:35:12,商户消费,瑞幸咖啡,生椰拿铁大杯,支出,¥19.90,零钱,支付成功,42000021582026111500010001\t,WX_MCH_111501\t,/\r\n2026-11-18 19:20:00,商户消费,盒马鲜生,澳洲谷饲牛排与果蔬,支出,¥286.00,招商银行信用卡(1234),支付成功,42000021582026111800010002\t,WX_MCH_111802\t,家庭采购\r\n2026-11-26 12:15:40,商户消费,美团外卖,麦当劳双层安格斯套餐,支出,¥34.50,零钱,支付成功,42000021582026112600010003\t,WX_MCH_112603\t,/\r\n2026-12-05 09:02:11,商户消费,深圳通乘车码,地铁通勤行程,支出,¥6.00,零钱,支付成功,42000021582026120500010004\t,WX_MCH_120504\t,/\r\n2026-12-10 09:00:00,转账,老婆(小美),12月家用生活费互转,支出,\"¥5,200.00\",招商银行储蓄卡(5678),朋友已收钱,42000021582026121000010005\t,/\t,夫妻内部互转\r\n2026-12-15 10:12:00,零钱通,零钱通,转入零钱通,/,¥5000.00,招商银行储蓄卡(5678),支付成功,42000021582026121500010006\t,/\t,/\r\n2026-12-20 15:30:00,信用卡还款,信用卡还款,招商银行信用卡还款,支出,\"¥8,500.00\",零钱,还款成功,42000021582026122000010007\t,/\t,/\r\n2026-12-25 10:00:00,转账,星辰科技代发薪酬,12月税后工资薪金,收入,\"¥18,500.00\",招商银行储蓄卡(5678),已存入零钱,42000021582026122500010008\t,/\t,/\r\n2026-12-28 21:40:00,商户消费,京东商城平台商户,机械键盘(跨月退货测试),支出,¥499.00,招商银行信用卡(1234),已全额退款,42000021582026122800010009\t,JD_CROSS_20261228\t,/\r\n2027-01-03 14:10:22,退款,京东商城平台商户,退款-机械键盘(跨月退货测试),收入,¥499.00,招商银行信用卡(1234),已全额退款,42000021582027010300010010\t,JD_CROSS_20261228\t,/\r\n2027-01-06 08:50:10,商户消费,霸王茶姬,伯牙绝弦少冰,支出,¥18.00,零钱,支付成功,42000021582027010600010011\t,WX_MCH_010611\t,/\r\n2027-01-09 20:10:00,商户消费,山姆会员商店,智利车厘子JJJ礼盒,支出,¥328.00,零钱,支付成功,42000021582027010900010012\t,WX_MCH_010912\t,年货\r\n2027-01-12 11:00:00,零钱提现,招商银行(5678),零钱提现到银行卡,/,¥2000.00,零钱,提现已到账,42000021582027011200010013\t,/\t,/","alipayGbkBase64":"LS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tDQrWp7i2saa9u9LXvMfCvMP3z7iy6dGvDQrVy7rFOlsxMzgqKioqODgwMF0NCsbwyrzI1cbaOlsyMDI2LTExLTAxIDAwOjAwOjAwXSAgINbV1rnI1cbaOlsyMDI3LTAxLTE1IDIzOjU5OjU5XQ0KLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tDQq1vLP2yrG85DpbMjAyNy0wMS0xNiAxMDowMjowMF0NCrmyIDEzILHKvMfCvA0KzNix8Mzhyr6jug0KMS4gsb7D98+4vfa5qbj2yMu8x9XLusu21Mq508MNCjIuINanuLaxptStyfq1vLP2ssnTwyBHQjE4MDMwIC8gR0JLINbQzsSx4MLrDQrLtcP31KrK/b7d1bzOu9DQXzExDQrLtcP31KrK/b7d1bzOu9DQXzEyDQrLtcP31KrK/b7d1bzOu9DQXzEzDQrLtcP31KrK/b7d1bzOu9DQXzE0DQrLtcP31KrK/b7d1bzOu9DQXzE1DQrLtcP31KrK/b7d1bzOu9DQXzE2DQrLtcP31KrK/b7d1bzOu9DQXzE3DQrLtcP31KrK/b7d1bzOu9DQXzE4DQrLtcP31KrK/b7d1bzOu9DQXzE5DQrLtcP31KrK/b7d1bzOu9DQXzIwDQrLtcP31KrK/b7d1bzOu9DQXzIxDQrLtcP31KrK/b7d1bzOu9DQXzIyDQrLtcP31KrK/b7d1bzOu9DQXzIzDQotLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0NCr270tfKsbzkLL270te31sDgLL270te21Le9LLbUt73Vy7rFLMnMxrfLtcP3LMrVL9anLL3wtu4sytUvuLa/7re9yr0svbvS19e0zKwsvbvS17aptaW6xSzJzLzStqm1pbrFLLG416INCjIwMjYtMTEtMTEgMDA6MzA6MTUJLLf+ys7XsLDnCSzTxdLCv+K52be9xuy9orXqCSx1bmlxbG9AdGIJLMurMTHH4dDN0/DI3rf+KL/n1MLIq7buzcu/7ikJLNans/YJLDU5OS4wMAksu6jfwgksvbvS17PJuaYJLDIwMjYxMTExMjIwMDE0ODgwMDEwMDEJLFRCX1VOSVFMT18xMTExCSwJDQoyMDI2LTEyLTAyIDE2OjIwOjAwCSzNy7/uCSzTxdLCv+K52be9xuy9orXqCSx1bmlxbG9AdGIJLM3Lv+4ty6sxMcfh0M3T8Mjet/4JLLK7vMbK1danCSw1OTkuMDAJLLuo38IJLM3Lv+6zybmmCSwyMDI2MTIwMjIyMDAxNDg4MDAxMDAyCSxSRUZVTkRfVEJfVU5JUUxPXzExMTEJLAkNCjIwMjYtMTEtMjIgMTg6NDU6MDAJLL27zaiz9tDQCSy1zrXOs/bQ0AksZGlkaUBjb3JwCSy/7LO1ze2437fl0NCzzAks1qez9gksNDYuODAJLNPgtu6xpgksvbvS17PJuaYJLDIwMjYxMTIyMjIwMDE0ODgwMDEwMDMJLEFMSV9ESURJXzExMjIJLAkNCjIwMjYtMTItMDEgMTA6MDA6MDAJLNeht7/O79K1CSzX1Mjn18q53Mn6u+63/s7xCSx6aXJ1QGNvcnAJLDEy1MK3v87d1+K98NPrt/7O8bfRCSzWp7P2CSwzMjAwLjAwCSzT4LbusaYJLL270tezybmmCSwyMDI2MTIwMTIyMDAxNDg4MDAxMDA0CSxBTElfUkVOVF8xMjAxCSwJDQoyMDI2LTEyLTA5IDA5OjAwOjAwCSzQxdPDvei7uQksu6jfwtfUtq+7ub/uCSxodWFiZWlAYWxpCSzX1Lavu7m/7i27qN/CMjAyNsTqMTHUwtXLtaUJLLK7vMbK1danCSw0MTIwLjAwCSzV0MnM0vjQ0LSi0O6/qCg1Njc4KQksvbvS17PJuaYJLDIwMjYxMjA5MjIwMDE0ODgwMDEwMDUJLEFMSV9IQl9SRVBBWQksCQ0KMjAyNi0xMi0xNiAwODowMDowMAkszbbXysDtssYJLMLs0s+yxri7CSxhbnRAYWxpCSzT4LbusaYt19S2r9eqyOsJLLK7vMbK1danCSw2MDAwLjAwCSzV0MnM0vjQ0LSi0O6/qCg1Njc4KQksvbvS17PJuaYJLDIwMjYxMjE2MjIwMDE0ODgwMDEwMDYJLEFMSV9ZRUJfSU4JLAkNCjIwMjYtMTItMTggMDQ6MTU6MDAJLM2218rA7bLGCSzM7Lrru/m98LncwO3T0M/euavLvgksdGhAYWxpCSzT4LbusaYtytXS5reit8UJLMrVyOsJLDI4LjYwCSzT4LbusaYJLL270tezybmmCSwyMDI2MTIxODIyMDAxNDg4MDAxMDA3CSxBTElfWUVCX1lJRUxECSwJDQoyMDI2LTEyLTI0IDIwOjEwOjAwCSzI1dPDsNm79QkszOzDqLOsytAJLHRtYWxsQHRiCSy80s2l1r3Gt8+0u6S22rv1KNK7taXBvc3LsuLK1CkJLNans/YJLDI2MC4wMAksu6jfwgksvbvS17PJuaYJLDIwMjYxMjI0MjIwMDE0ODgwMDEwMDgJLFRNQUxMXzIwMjYxMjI0Xzg4CSwJDQoyMDI2LTEyLTI2IDExOjAwOjAwCSzNy7/uCSzM7MOos6zK0AksdG1hbGxAdGIJLML6vPXNy7LuvNsxCSzK1cjrCSw0MC4wMAksu6jfwgkszcu/7rPJuaYJLDIwMjYxMjI2MjIwMDE0ODgwMDEwMDkJLFRNQUxMXzIwMjYxMjI0Xzg4XzEJLAkNCjIwMjctMDEtMDIgMTU6MjA6MDAJLM3Lv+4JLMzsw6izrMrQCSx0bWFsbEB0YgksyLG79bK/t9bNy7/uMgksytXI6wksMzUuMDAJLLuo38IJLM3Lv+6zybmmCSwyMDI3MDEwMjIyMDAxNDg4MDAxMDEwCSxUTUFMTF8yMDI2MTIyNF84OF8yCSwJDQoyMDI3LTAxLTA1IDEzOjAwOjAwCSzK/cLrtefG9wksQXBwbGWy+sa316jTqrXqCSxhcEB0YgkszrS4tr/us6zKsdfUtq+52LHVtqm1pQkssru8xsrV1qcJLDE4OTkuMDAJLAksvbvS17nYsdUJLDIwMjcwMTA1MjIwMDE0ODgwMDEwMTEJLE9SRF9DTE9TRURfVU5QQUlECSwJDQoyMDI3LTAxLTA4IDA4OjI1OjAwCSyyzdL7w8DKswksTWFubmVyIENvZmZlZQksbWFubmVyQGFsaQksyMjDwMq9v6e3yAks1qez9gksMTUuMDAJLLuo38IJLL270tezybmmCSwyMDI3MDEwODIyMDAxNDg4MDAxMDEyCSxBTElfTUFOTkVSXzAxMDgJLAkNCjIwMjctMDEtMTEgMTk6MzA6MDAJLLLN0vvDwMqzCSy6o7XXwMy78Ln4CSxoZGxAYWxpCSzQwsTqvNLNpb7bss0JLNans/YJLDM2OC4wMAksu6jfwgksvbvS17PJuaYJLDIwMjcwMTExMjIwMDE0ODgwMDEwMTMJLEFMSV9IRExfMDExMQksCQ0KLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tDQq5siAxMyCxyrzHwryjrLrPvMa98Lbuvfa5qbLOv7w=","spouseCsv":"微信支付账单明细,,,,,,,,,,\r\n微信昵称：[老婆(小美)],,,,,,,,,,\r\n----------------------微信支付账单明细列表--------------------,,,,,,,,,,\r\n交易时间,交易类型,交易对方,商品,收/支,金额(元),支付方式,当前状态,交易单号,商户单号,备注\r\n2026-12-10 09:00:05,转账,老公(阿白),收到12月家用生活费,收入,\"¥5,200.00\",零钱,已收钱,420000215820261210990001\t,/\t,夫妻内部互转\r\n2026-12-12 12:30:00,商户消费,喜茶,多肉葡萄少甜,支出,¥21.00,零钱,支付成功,420000215820261212990002\t,WX_HEYTEA_01\t,/\r\n2026-12-19 17:40:00,商户消费,叮咚买菜,有机蔬菜鲜奶鸡蛋,支出,¥118.50,零钱,支付成功,420000215820261219990003\t,WX_DINGDONG_02\t,/\r\n2026-12-28 10:00:00,转账,设计工作室薪酬,12月税后薪资,收入,\"¥14,200.00\",招商银行储蓄卡(9988),已存入零钱,420000215820261228990004\t,/\t,/\r\n2027-01-04 15:15:00,商户消费,丝芙兰Sephora,护肤面霜套装,支出,¥460.00,零钱,支付成功,420000215820270104990005\t,WX_SEPHORA_03\t,/\r\n2027-01-10 09:10:00,商户消费,罗森便利店,早餐饭团与豆浆,支出,¥12.80,零钱,支付成功,420000215820270110990006\t,WX_LAWSON_04\t,/"};
+    /**
+ * 账单净界 BillMergeSafe Core Engine v1.0.0
+ * 100% Local In-Memory Processing — Zero External Runtime Dependencies.
+ * Compatible with modern browsers (ES2020+, file:/// offline) and Node.js 20+.
+ */
+
+const ENGINE_VERSION = '1.0.0';
+
+// ============================================================================
+// 1. Encoding Detection & Text Decoding (UTF-8 BOM / UTF-8 / UTF-16 / GB18030)
+// ============================================================================
+
+/**
+ * Decodes raw file bytes (ArrayBuffer | Uint8Array | string) into clean UTF-8 text.
+ * Automatically detects UTF-8 BOM, UTF-16LE/BE BOM, strict UTF-8, and seamlessly
+ * falls back to native TextDecoder('gb18030') to eliminate Alipay GBK/GB18030 garbled text.
+ */
+function decodeFileBuffer(input) {
+  if (typeof input === 'string') {
+    const hasBom = input.charCodeAt(0) === 0xfeff;
+    return {
+      text: hasBom ? input.slice(1) : input,
+      encoding: hasBom ? 'UTF-8-BOM' : 'UTF-8',
+    };
+  }
+  const bytes = input instanceof Uint8Array ? input : new Uint8Array(input || 0);
+  if (bytes.length === 0) {
+    return { text: '', encoding: 'UTF-8' };
+  }
+
+  if (bytes.length >= 3 && bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf) {
+    return {
+      text: new TextDecoder('utf-8').decode(bytes.subarray(3)),
+      encoding: 'UTF-8-BOM',
+    };
+  }
+  if (bytes.length >= 2 && bytes[0] === 0xff && bytes[1] === 0xfe) {
+    return {
+      text: new TextDecoder('utf-16le').decode(bytes.subarray(2)),
+      encoding: 'UTF-16LE',
+    };
+  }
+  if (bytes.length >= 2 && bytes[0] === 0xfe && bytes[1] === 0xff) {
+    return {
+      text: new TextDecoder('utf-16be').decode(bytes.subarray(2)),
+      encoding: 'UTF-16BE',
+    };
+  }
+
+  try {
+    const utf8 = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+    return { text: utf8, encoding: 'UTF-8' };
+  } catch {
+    try {
+      const gbk = new TextDecoder('gb18030', { fatal: false }).decode(bytes);
+      return { text: gbk, encoding: 'GB18030/GBK' };
+    } catch {
+      return {
+        text: new TextDecoder('utf-8', { fatal: false }).decode(bytes),
+        encoding: 'UTF-8-FALLBACK',
+      };
+    }
+  }
+}
+
+// ============================================================================
+// 2. RFC 4180 CSV / TSV / HTML Table Parser & UTF-8 BOM Serializer
+// ============================================================================
+
+function cleanCellText(val) {
+  if (val == null) return '';
+  let str = String(val).trim();
+  if (str.startsWith('="') && str.endsWith('"') && str.length >= 3) {
+    str = str.slice(2, -1).replace(/""/g, '"').trim();
+  }
+  return str.replace(/^[\t\u00a0\s]+|[\t\u00a0\s]+$/g, '');
+}
+
+function normalizeOrderId(raw) {
+  if (raw == null) return '';
+  const cleaned = cleanCellText(raw).replace(/[\t"'\s\u00a0]/g, '');
+  if (!cleaned || /^(\/|-|--|无|null|none)$/i.test(cleaned)) return '';
+  return cleaned;
+}
+
+function extractOrderIdStem(orderId) {
+  const norm = normalizeOrderId(orderId);
+  if (!norm) return '';
+  let stem = norm
+    .replace(/^(?:REFUND|RFD|TK|RETURN|BACK)[_-]?/i, '')
+    .replace(/[_-](?:R|REFUND|RFD|TK)?\d{1,3}$/i, '');
+  return stem.length >= 6 ? stem : norm;
+}
+
+function parseMoney(val) {
+  if (val == null || val === '') return 0;
+  if (typeof val === 'number') return Number.isFinite(val) ? Math.round(val * 100) / 100 : 0;
+  const cleaned = String(val)
+    .replace(/[¥￥$,，\s元RMB]/gi, '')
+    .trim();
+  const num = parseFloat(cleaned);
+  return Number.isFinite(num) ? Math.round(Math.abs(num) * 100) / 100 : 0;
+}
+
+function formatMoney(num) {
+  return (Math.round((Number(num) || 0) * 100) / 100).toFixed(2);
+}
+
+function parseDelimitedRows(rawText, explicitDelimiter = ',') {
+  const text = rawText && rawText.charCodeAt(0) === 0xfeff ? rawText.slice(1) : String(rawText || '');
+  if (!text.trim()) return [];
+
+  const delimiter = explicitDelimiter || ',';
+  const rows = [];
+  let row = [];
+  let field = '';
+  let inQuotes = false;
+  let formulaQuoted = false;
+
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (inQuotes) {
+      if (ch === '"') {
+        if (text[i + 1] === '"') {
+          field += '"';
+          i++;
+        } else {
+          inQuotes = false;
+        }
+      } else {
+        field += ch;
+      }
+      continue;
+    }
+
+    if (ch === '=' && field === '' && text[i + 1] === '"') {
+      inQuotes = true;
+      formulaQuoted = true;
+      i++;
+      continue;
+    }
+
+    if (ch === '"' && field.trim() === '') {
+      field = '';
+      inQuotes = true;
+      continue;
+    }
+
+    if (ch === delimiter) {
+      row.push(formulaQuoted ? cleanCellText(field) : cleanCellText(field));
+      field = '';
+      formulaQuoted = false;
+      continue;
+    }
+
+    if (ch === '\r' || ch === '\n') {
+      if (ch === '\r' && text[i + 1] === '\n') i++;
+      row.push(cleanCellText(field));
+      if (row.some((c) => c !== '')) {
+        rows.push(row);
+      }
+      row = [];
+      field = '';
+      formulaQuoted = false;
+      continue;
+    }
+
+    field += ch;
+  }
+
+  row.push(cleanCellText(field));
+  if (row.some((c) => c !== '')) {
+    rows.push(row);
+  }
+  return rows;
+}
+
+function toCsvWithBom(headers, recordsOrRows, options = {}) {
+  const { includeBom = true, protectLongDigits = false } = options;
+
+  const escapeCell = (val) => {
+    if (val == null) return '';
+    const str = String(val);
+    if (protectLongDigits && /^\d{15,}$/.test(str)) {
+      return `="${str}"`;
+    }
+    if (/[",\r\n]/.test(str) || /^\s|\s$/.test(str)) {
+      return `"${str.replace(/"/g, '""')}"`;
+    }
+    return str;
+  };
+
+  const lines = [];
+  if (headers && headers.length > 0) {
+    lines.push(headers.map(escapeCell).join(','));
+  }
+  for (const item of recordsOrRows) {
+    if (Array.isArray(item)) {
+      lines.push(item.map(escapeCell).join(','));
+    } else {
+      lines.push(headers.map((h) => escapeCell(item[h])).join(','));
+    }
+  }
+  return (includeBom ? '\uFEFF' : '') + lines.join('\r\n') + '\r\n';
+}
+
+// ============================================================================
+// 3. Zero-Dependency PKZIP & OOXML (.xlsx) Reader AND Multi-Sheet Writer
+// ============================================================================
+
+const CRC32_TABLE = (() => {
+  const table = new Uint32Array(256);
+  for (let i = 0; i < 256; i++) {
+    let c = i;
+    for (let k = 0; k < 8; k++) {
+      c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    }
+    table[i] = c >>> 0;
+  }
+  return table;
+})();
+
+function crc32(bytes) {
+  let crc = 0xffffffff;
+  for (let i = 0; i < bytes.length; i++) {
+    crc = CRC32_TABLE[(crc ^ bytes[i]) & 0xff] ^ (crc >>> 8);
+  }
+  return (crc ^ 0xffffffff) >>> 0;
+}
+
+function buildZipArchive(entries) {
+  const encoder = new TextEncoder();
+  const localParts = [];
+  const centralParts = [];
+  let offset = 0;
+
+  const now = new Date();
+  const dosTime = ((now.getHours() & 0x1f) << 11) | ((now.getMinutes() & 0x3f) << 5) | ((now.getSeconds() >> 1) & 0x1f);
+  const dosDate =
+    (((Math.max(1980, now.getFullYear()) - 1980) & 0x7f) << 9) |
+    (((now.getMonth() + 1) & 0x0f) << 5) |
+    (now.getDate() & 0x1f);
+
+  for (const entry of entries) {
+    const cleanName = String(entry.name).replace(/^\/+/, '').replace(/\\/g, '/');
+    const nameBytes = encoder.encode(cleanName);
+    const dataBytes = typeof entry.content === 'string' ? encoder.encode(entry.content) : entry.content;
+    const checksum = crc32(dataBytes);
+    const size = dataBytes.length;
+
+    const localHeader = new Uint8Array(30 + nameBytes.length);
+    const lv = new DataView(localHeader.buffer);
+    lv.setUint32(0, 0x04034b50, true);
+    lv.setUint16(4, 20, true);
+    lv.setUint16(6, 0x0800, true); // UTF-8 filename flag
+    lv.setUint16(8, 0, true);      // STORE mode (100% compatible with Excel/WPS/Numbers OOXML & OS unzip)
+    lv.setUint16(10, dosTime, true);
+    lv.setUint16(12, dosDate, true);
+    lv.setUint32(14, checksum, true);
+    lv.setUint32(18, size, true);
+    lv.setUint32(22, size, true);
+    lv.setUint16(26, nameBytes.length, true);
+    lv.setUint16(28, 0, true);
+    localHeader.set(nameBytes, 30);
+    localParts.push(localHeader, dataBytes);
+
+    const centralHeader = new Uint8Array(46 + nameBytes.length);
+    const cv = new DataView(centralHeader.buffer);
+    cv.setUint32(0, 0x02014b50, true);
+    cv.setUint16(4, 20, true);
+    cv.setUint16(6, 20, true);
+    cv.setUint16(8, 0x0800, true);
+    cv.setUint16(10, 0, true);
+    cv.setUint16(12, dosTime, true);
+    cv.setUint16(14, dosDate, true);
+    cv.setUint32(16, checksum, true);
+    cv.setUint32(20, size, true);
+    cv.setUint32(24, size, true);
+    cv.setUint16(28, nameBytes.length, true);
+    cv.setUint32(42, offset, true);
+    centralHeader.set(nameBytes, 46);
+    centralParts.push(centralHeader);
+
+    offset += localHeader.length + dataBytes.length;
+  }
+
+  let centralSize = 0;
+  for (const p of centralParts) centralSize += p.length;
+
+  const eocd = new Uint8Array(22);
+  const ev = new DataView(eocd.buffer);
+  ev.setUint32(0, 0x06054b50, true);
+  ev.setUint16(8, entries.length, true);
+  ev.setUint16(10, entries.length, true);
+  ev.setUint32(12, centralSize, true);
+  ev.setUint32(16, offset, true);
+
+  const out = new Uint8Array(offset + centralSize + 22);
+  let cursor = 0;
+  for (const p of [...localParts, ...centralParts, eocd]) {
+    out.set(p, cursor);
+    cursor += p.length;
+  }
+  return out;
+}
+
+async function decompressBytesAsync(compressedBytes, format = 'deflate-raw', maxBytes = 32 * 1024 * 1024) {
+  if (typeof DecompressionStream === 'undefined') {
+    throw new Error('当前浏览器版本过旧，请使用现代 Chrome / Edge / Safari / Firefox 打开');
+  }
+  const ds = new DecompressionStream(format);
+  const writer = ds.writable.getWriter();
+  writer.write(compressedBytes).catch(() => {});
+  writer.close().catch(() => {});
+
+  const reader = ds.readable.getReader();
+  const chunks = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      if (value) {
+        total += value.byteLength;
+        if (total > maxBytes) throw new Error('解压数据超出安全内存上限');
+        chunks.push(value);
+      }
+    }
+  } catch (err) {
+    if (chunks.length === 0) throw err;
+  }
+
+  const out = new Uint8Array(total);
+  let pos = 0;
+  for (const c of chunks) {
+    out.set(c, pos);
+    pos += c.byteLength;
+  }
+  return out;
+}
+
+async function unzipEntriesAsync(input) {
+  const bytes = input instanceof Uint8Array ? input : new Uint8Array(input || 0);
+  if (bytes.length < 22 || bytes[0] !== 0x50 || bytes[1] !== 0x4b) {
+    return { entries: [], encrypted: false };
+  }
+
+  const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  let eocdOffset = -1;
+  const minEocd = Math.max(0, bytes.length - 65557);
+  for (let i = bytes.length - 22; i >= minEocd; i--) {
+    if (dv.getUint32(i, true) === 0x06054b50) {
+      eocdOffset = i;
+      break;
+    }
+  }
+  if (eocdOffset < 0) return { entries: [], encrypted: false };
+
+  const totalEntries = dv.getUint16(eocdOffset + 10, true);
+  let cdOffset = dv.getUint32(eocdOffset + 16, true);
+  const entries = [];
+  let encrypted = false;
+
+  for (let e = 0; e < totalEntries && cdOffset + 46 <= bytes.length; e++) {
+    if (dv.getUint32(cdOffset, true) !== 0x02014b50) break;
+    const flags = dv.getUint16(cdOffset + 8, true);
+    const method = dv.getUint16(cdOffset + 10, true);
+    const compSize = dv.getUint32(cdOffset + 20, true);
+    const nameLen = dv.getUint16(cdOffset + 28, true);
+    const extraLen = dv.getUint16(cdOffset + 30, true);
+    const commentLen = dv.getUint16(cdOffset + 32, true);
+    const localOffset = dv.getUint32(cdOffset + 42, true);
+
+    const nameBytes = bytes.subarray(cdOffset + 46, cdOffset + 46 + nameLen);
+    const isUtf8 = (flags & 0x0800) !== 0;
+    const entryName = isUtf8 ? new TextDecoder('utf-8').decode(nameBytes) : decodeFileBuffer(nameBytes).text;
+    cdOffset += 46 + nameLen + extraLen + commentLen;
+
+    if ((flags & 0x0001) !== 0) {
+      encrypted = true;
+      continue;
+    }
+    if (entryName.endsWith('/') || localOffset + 30 > bytes.length) continue;
+    if (dv.getUint32(localOffset, true) !== 0x04034b50) continue;
+
+    const localNameLen = dv.getUint16(localOffset + 26, true);
+    const localExtraLen = dv.getUint16(localOffset + 28, true);
+    const dataStart = localOffset + 30 + localNameLen + localExtraLen;
+    if (dataStart + compSize > bytes.length) continue;
+
+    const rawSlice = bytes.subarray(dataStart, dataStart + compSize);
+    if (method === 0) {
+      entries.push({ name: entryName, data: rawSlice });
+    } else if (method === 8) {
+      try {
+        const inflated = await decompressBytesAsync(rawSlice, 'deflate-raw');
+        entries.push({ name: entryName, data: inflated });
+      } catch {
+        // Ignore corrupt entry
+      }
+    }
+  }
+
+  return { entries, encrypted };
+}
+
+function decodeXmlEntities(str) {
+  if (!str) return '';
+  return str
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&quot;/gi, '"')
+    .replace(/&apos;/gi, "'")
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&#(\d+);/g, (_, dec) => String.fromCharCode(Number(dec)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCharCode(parseInt(hex, 16)))
+    .replace(/&amp;/gi, '&');
+}
+
+function escapeXml(val) {
+  return String(val == null ? '' : val)
+    .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
+function excelColToIndex(colLetters) {
+  let idx = 0;
+  for (let i = 0; i < colLetters.length; i++) {
+    idx = idx * 26 + (colLetters.charCodeAt(i) - 64);
+  }
+  return Math.max(0, idx - 1);
+}
+
+function indexToExcelCol(idx) {
+  let n = idx + 1;
+  let col = '';
+  while (n > 0) {
+    const rem = (n - 1) % 26;
+    col = String.fromCharCode(65 + rem) + col;
+    n = Math.floor((n - 1) / 26);
+  }
+  return col;
+}
+
+function excelSerialToDateTime(serial) {
+  const totalSeconds = Math.round((serial - 25569) * 86400);
+  const d = new Date(totalSeconds * 1000);
+  if (Number.isNaN(d.getTime())) return String(serial);
+  const yyyy = d.getUTCFullYear();
+  const mm = String(d.getUTCMonth() + 1).padStart(2, '0');
+  const dd = String(d.getUTCDate()).padStart(2, '0');
+  const hh = String(d.getUTCHours()).padStart(2, '0');
+  const mi = String(d.getUTCMinutes()).padStart(2, '0');
+  const ss = String(d.getUTCSeconds()).padStart(2, '0');
+  if (hh === '00' && mi === '00' && ss === '00' && Math.abs(serial - Math.round(serial)) < 1e-6) {
+    return `${yyyy}-${mm}-${dd} 00:00:00`;
+  }
+  return `${yyyy}-${mm}-${dd} ${hh}:${mi}:${ss}`;
+}
+
+/**
+ * Reads an Excel .xlsx buffer (Office Open XML) into 2D rows per sheet with 0 external dependencies.
+ * Preserves HH:mm:ss time precision on WeChat Pay .xlsx bill timestamps.
+ */
+async function parseXlsxSheetsAsync(input) {
+  const { entries, encrypted } = await unzipEntriesAsync(input);
+  if (encrypted && entries.length === 0) {
+    throw new Error('ENCRYPTED_ARCHIVE');
+  }
+  if (entries.length === 0) {
+    throw new Error('无法识别该 XLSX 工作簿结构（若设置了打开密码，请先在 Excel/WPS 中另存为无密码表格）');
+  }
+
+  const findEntry = (pattern) => entries.find((e) => pattern.test(e.name.replace(/\\/g, '/')));
+
+  const sharedStrings = [];
+  const sstEntry = findEntry(/^xl\/sharedStrings\.xml$/i);
+  if (sstEntry) {
+    const sstXml = decodeFileBuffer(sstEntry.data).text;
+    const siRegex = /<(?:\w+:)?si\b[^>]*>([\s\S]*?)<\/(?:\w+:)?si>/gi;
+    let siMatch;
+    while ((siMatch = siRegex.exec(sstXml)) !== null) {
+      const cleanedSi = siMatch[1].replace(/<(?:\w+:)?rPh\b[^>]*>[\s\S]*?<\/(?:\w+:)?rPh>/gi, '');
+      const tParts = [];
+      const tRegex = /<(?:\w+:)?t\b[^>]*>([\s\S]*?)<\/(?:\w+:)?t>/gi;
+      let tMatch;
+      while ((tMatch = tRegex.exec(cleanedSi)) !== null) {
+        tParts.push(decodeXmlEntities(tMatch[1]));
+      }
+      sharedStrings.push(tParts.join(''));
+    }
+  }
+
+  const dateStyleIndices = new Set();
+  const stylesEntry = findEntry(/^xl\/styles\.xml$/i);
+  if (stylesEntry) {
+    const stylesXml = decodeFileBuffer(stylesEntry.data).text;
+    const customDateFmts = new Set();
+    const numFmtRegex = /<(?:\w+:)?numFmt\b([^>]*)\/?>/gi;
+    let nfMatch;
+    while ((nfMatch = numFmtRegex.exec(stylesXml)) !== null) {
+      const idM = /numFmtId\s*=\s*["'](\d+)["']/i.exec(nfMatch[1]);
+      const codeM = /formatCode\s*=\s*["']([^"']+)["']/i.exec(nfMatch[1]);
+      if (idM && codeM) {
+        const code = codeM[1].replace(/\[[^\]]*\]/g, '').toLowerCase();
+        if (/[ymd]/.test(code) && !/[#0]/.test(code.replace(/[ymdhs\-/:.\s]/g, ''))) {
+          customDateFmts.add(parseInt(idM[1], 10));
+        }
+      }
+    }
+    const cellXfsM = /<(?:\w+:)?cellXfs\b[^>]*>([\s\S]*?)<\/(?:\w+:)?cellXfs>/i.exec(stylesXml);
+    if (cellXfsM) {
+      const xfRegex = /<(?:\w+:)?xf\b([^>]*)(?:\/>|>[\s\S]*?<\/(?:\w+:)?xf>)/gi;
+      let xfM;
+      let xfIdx = 0;
+      while ((xfM = xfRegex.exec(cellXfsM[1])) !== null) {
+        const idM = /numFmtId\s*=\s*["'](\d+)["']/i.exec(xfM[1]);
+        if (idM) {
+          const fmtId = parseInt(idM[1], 10);
+          const isBuiltinDate =
+            (fmtId >= 14 && fmtId <= 22) ||
+            (fmtId >= 27 && fmtId <= 36) ||
+            (fmtId >= 45 && fmtId <= 47) ||
+            (fmtId >= 50 && fmtId <= 58);
+          if (isBuiltinDate || customDateFmts.has(fmtId)) {
+            dateStyleIndices.add(xfIdx);
+          }
+        }
+        xfIdx++;
+      }
+    }
+  }
+
+  const sheetEntries = entries
+    .filter((e) => /^xl\/worksheets\/sheet\d*\.xml$/i.test(e.name.replace(/\\/g, '/')))
+    .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+
+  if (sheetEntries.length === 0) {
+    const fallback = findEntry(/worksheets\/[^/]+\.xml$/i);
+    if (fallback) sheetEntries.push(fallback);
+  }
+
+  const sheets = [];
+  for (let s = 0; s < sheetEntries.length; s++) {
+    const sheetXml = decodeFileBuffer(sheetEntries[s].data).text;
+    const rows = [];
+    const rowRegex = /<(?:\w+:)?row\b[^>]*>([\s\S]*?)<\/(?:\w+:)?row>/gi;
+    let rowM;
+    while ((rowM = rowRegex.exec(sheetXml)) !== null) {
+      const rowCells = [];
+      const cellRegex = /<(?:\w+:)?c\b([^>]*)(?:\/>|>([\s\S]*?)<\/(?:\w+:)?c>)/gi;
+      let cellM;
+      let nextCol = 0;
+      while ((cellM = cellRegex.exec(rowM[1])) !== null) {
+        const attrs = cellM[1] || '';
+        const body = cellM[2] || '';
+        const refM = /\br\s*=\s*["']([A-Z]+)\d+["']/i.exec(attrs);
+        const colIdx = refM ? excelColToIndex(refM[1].toUpperCase()) : nextCol;
+        while (rowCells.length < colIdx) rowCells.push('');
+
+        const typeM = /\bt\s*=\s*["']([^"']+)["']/i.exec(attrs);
+        const styleM = /\bs\s*=\s*["'](\d+)["']/i.exec(attrs);
+        const cellType = typeM ? typeM[1] : 'n';
+        const styleIdx = styleM ? parseInt(styleM[1], 10) : -1;
+
+        let val = '';
+        if (cellType === 'inlineStr') {
+          const tParts = [];
+          const tRegex = /<(?:\w+:)?t\b[^>]*>([\s\S]*?)<\/(?:\w+:)?t>/gi;
+          let tM;
+          while ((tM = tRegex.exec(body)) !== null) tParts.push(decodeXmlEntities(tM[1]));
+          val = tParts.join('');
+        } else {
+          const vMatch = /<(?:\w+:)?v\b[^>]*>([\s\S]*?)<\/(?:\w+:)?v>/i.exec(body);
+          const rawV = vMatch ? decodeXmlEntities(vMatch[1]).trim() : '';
+          if (cellType === 's') {
+            const sIdx = parseInt(rawV, 10);
+            val = Number.isFinite(sIdx) && sharedStrings[sIdx] != null ? sharedStrings[sIdx] : rawV;
+          } else if (cellType === 'b') {
+            val = rawV === '1' ? 'TRUE' : 'FALSE';
+          } else if (cellType === 'str' || cellType === 'e') {
+            val = rawV;
+          } else if (rawV !== '') {
+            const num = Number(rawV);
+            if (Number.isFinite(num) && dateStyleIndices.has(styleIdx) && num > 20000 && num < 80000) {
+              val = excelSerialToDateTime(num);
+            } else {
+              val = rawV;
+            }
+          }
+        }
+        rowCells[colIdx] = cleanCellText(val);
+        nextCol = colIdx + 1;
+      }
+      if (rowCells.some((c) => c !== '')) {
+        rows.push(rowCells);
+      }
+    }
+    if (rows.length > 0) {
+      sheets.push({ sheetName: `Sheet${s + 1}`, rows });
+    }
+  }
+  return sheets;
+}
+
+/**
+ * Generates a genuine multi-sheet Excel .xlsx workbook (Uint8Array) in pure JavaScript!
+ * Features frozen top header rows, auto-sized CJK column widths, native <autoFilter> dropdowns,
+ * numeric currency cells, and lossless text-formatted 32-digit order numbers.
+ *
+ * @param {Array<{name: string, rows: Array<Array<any>>, numericCols?: number[], freezeHeader?: boolean, autoFilter?: boolean}>} sheets
+ * @returns {Uint8Array}
+ */
+function buildXlsxWorkbook(sheets) {
+  const safeSheets = sheets.map((sh, idx) => {
+    const cleanTitle =
+      String(sh.name || `Sheet${idx + 1}`)
+        .replace(/[:\\/?*[\]]/g, '_')
+        .trim()
+        .slice(0, 31) || `Sheet${idx + 1}`;
+    return {
+      ...sh,
+      cleanTitle,
+      sheetId: idx + 1,
+      relId: `rId${idx + 1}`,
+      fileName: `sheet${idx + 1}.xml`,
+    };
+  });
+
+  const stylesRelId = `rId${safeSheets.length + 1}`;
+
+  const contentTypesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
+  <Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
+  ${safeSheets
+    .map(
+      (s) =>
+        `<Override PartName="/xl/worksheets/${s.fileName}" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`
+    )
+    .join('\n  ')}
+</Types>`;
+
+  const rootRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
+</Relationships>`;
+
+  const workbookXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <sheets>
+    ${safeSheets
+      .map((s) => `<sheet name="${escapeXml(s.cleanTitle)}" sheetId="${s.sheetId}" r:id="${s.relId}"/>`)
+      .join('\n    ')}
+  </sheets>
+</workbook>`;
+
+  const workbookRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  ${safeSheets
+    .map(
+      (s) =>
+        `<Relationship Id="${s.relId}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/${s.fileName}"/>`
+    )
+    .join('\n  ')}
+  <Relationship Id="${stylesRelId}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+</Relationships>`;
+
+  // Style indices:
+  // 0 = Default normal
+  // 1 = Header row (Bold white on deep teal #0F766E)
+  // 2 = Currency numeric (#,##0.00)
+  // 3 = Explicit text (@) for 28-32 digit order IDs
+  // 4 = Section subheader (Bold dark teal on mint #ECFDF5)
+  const stylesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <fonts count="3">
+    <font><sz val="10.5"/><name val="Microsoft YaHei"/></font>
+    <font><b/><sz val="10.5"/><color rgb="FFFFFFFF"/><name val="Microsoft YaHei"/></font>
+    <font><b/><sz val="10.5"/><color rgb="FF0F5132"/><name val="Microsoft YaHei"/></font>
+  </fonts>
+  <fills count="4">
+    <fill><patternFill patternType="none"/></fill>
+    <fill><patternFill patternType="gray125"/></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FF0F766E"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFECFDF5"/></patternFill></fill>
+  </fills>
+  <borders count="2">
+    <border><left/><right/><top/><bottom/><diagonal/></border>
+    <border>
+      <left style="thin"><color rgb="FFE2E8F0"/></left>
+      <right style="thin"><color rgb="FFE2E8F0"/></right>
+      <top style="thin"><color rgb="FFE2E8F0"/></top>
+      <bottom style="thin"><color rgb="FFCBD5E1"/></bottom>
+      <diagonal/>
+    </border>
+  </borders>
+  <cellStyleXfs count="1">
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+  </cellStyleXfs>
+  <cellXfs count="5">
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1"/>
+    <xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1">
+      <alignment vertical="center"/>
+    </xf>
+    <xf numFmtId="4" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1">
+      <alignment horizontal="right" vertical="center"/>
+    </xf>
+    <xf numFmtId="49" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1"/>
+    <xf numFmtId="0" fontId="2" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
+  </cellXfs>
+</styleSheet>`;
+
+  const entries = [
+    { name: '[Content_Types].xml', content: contentTypesXml },
+    { name: '_rels/.rels', content: rootRelsXml },
+    { name: 'xl/workbook.xml', content: workbookXml },
+    { name: 'xl/_rels/workbook.xml.rels', content: workbookRelsXml },
+    { name: 'xl/styles.xml', content: stylesXml },
+  ];
+
+  const calcDisplayLen = (str) => {
+    let w = 0;
+    const s = String(str == null ? '' : str);
+    for (let i = 0; i < s.length; i++) {
+      w += s.charCodeAt(i) > 255 ? 2.1 : 1.05;
+    }
+    return w;
+  };
+
+  for (const sh of safeSheets) {
+    const rows = sh.rows || [];
+    const numColSet = new Set(sh.numericCols || []);
+    const freezeHeader = sh.freezeHeader !== false && rows.length > 1;
+    const enableAutoFilter = sh.autoFilter !== false && rows.length > 1;
+
+    let maxCols = 0;
+    for (const r of rows) {
+      if (r.length > maxCols) maxCols = r.length;
+    }
+    const colWidths = new Array(Math.max(1, maxCols)).fill(10);
+
+    const rowXmlChunks = [];
+    for (let rIdx = 0; rIdx < rows.length; rIdx++) {
+      const row = rows[rIdx];
+      const rowNum = rIdx + 1;
+      const isHeader = rIdx === 0 && sh.headerRow !== false;
+      const isSectionBanner = !isHeader && row.length >= 1 && typeof row[0] === 'string' && row[0].startsWith('【');
+      const cellChunks = [];
+
+      for (let cIdx = 0; cIdx < row.length; cIdx++) {
+        const rawVal = row[cIdx];
+        if (rawVal == null || rawVal === '') continue;
+
+        const dLen = calcDisplayLen(rawVal);
+        if (dLen + 3 > colWidths[cIdx]) {
+          colWidths[cIdx] = Math.min(48, Math.ceil(dLen + 3));
+        }
+
+        const ref = `${indexToExcelCol(cIdx)}${rowNum}`;
+        if (isHeader) {
+          cellChunks.push(`<c r="${ref}" t="inlineStr" s="1"><is><t xml:space="preserve">${escapeXml(rawVal)}</t></is></c>`);
+        } else if (isSectionBanner) {
+          cellChunks.push(`<c r="${ref}" t="inlineStr" s="4"><is><t xml:space="preserve">${escapeXml(rawVal)}</t></is></c>`);
+        } else if (
+          (typeof rawVal === 'number' && Number.isFinite(rawVal)) ||
+          (numColSet.has(cIdx) && /^-?\d+(?:\.\d+)?$/.test(String(rawVal)))
+        ) {
+          const numVal = typeof rawVal === 'number' ? rawVal : parseFloat(String(rawVal));
+          cellChunks.push(`<c r="${ref}" s="2"><v>${numVal}</v></c>`);
+        } else {
+          const strVal = String(rawVal);
+          const styleId = /^\d{12,}$/.test(strVal) ? 3 : 0;
+          cellChunks.push(`<c r="${ref}" t="inlineStr" s="${styleId}"><is><t xml:space="preserve">${escapeXml(strVal)}</t></is></c>`);
+        }
+      }
+      const htAttr = isHeader ? ' ht="24" customHeight="1"' : '';
+      rowXmlChunks.push(`<row r="${rowNum}"${htAttr}>${cellChunks.join('')}</row>`);
+    }
+
+    const colsXml =
+      maxCols > 0
+        ? `<cols>${colWidths
+            .map((w, idx) => `<col min="${idx + 1}" max="${idx + 1}" width="${w}" customWidth="1"/>`)
+            .join('')}</cols>`
+        : '';
+
+    const viewsXml = freezeHeader
+      ? `<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>`
+      : '';
+
+    const lastColLetter = indexToExcelCol(Math.max(0, (rows[0] ? rows[0].length : 1) - 1));
+    const autoFilterXml = enableAutoFilter ? `<autoFilter ref="A1:${lastColLetter}${rows.length}"/>` : '';
+
+    const sheetXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  ${viewsXml}
+  ${colsXml}
+  <sheetData>
+    ${rowXmlChunks.join('\n    ')}
+  </sheetData>
+  ${autoFilterXml}
+</worksheet>`;
+
+    entries.push({ name: `xl/worksheets/${sh.fileName}`, content: sheetXml });
+  }
+
+  return buildZipArchive(entries);
+}
+
+// ============================================================================
+// 4. Built-in 230+ Chinese Merchant Categorizer & Neutral Transaction Rules
+// ============================================================================
+
+const CATEGORY_SCHEMA = {
+  餐饮: ['咖啡茶饮', '外卖快餐', '正餐聚餐', '买菜生鲜', '零食烘焙'],
+  交通: ['打车网约', '地铁公交', '高铁机票', '加油充电', '停车高速'],
+  购物: ['综合电商', '数码电器', '服饰美妆', '日用百货'],
+  居家: ['房租物业', '水电燃气', '话费宽带', '快递家政'],
+  娱乐: ['影音会员', '游戏充值', '电影演出', '旅游酒店', '运动健身'],
+  医疗: ['医院门诊', '药店购药', '体检保健'],
+  学习: ['书籍资料', '课程培训', '效率云服务'],
+  人情: ['红包礼金', '请客送礼', '公益捐赠'],
+  宠物: ['宠粮用品', '宠物医疗'],
+  其他: ['转账支出', '生活杂项', '手续费'],
+  收入: ['工资薪金', '兼职副业', '理财收益', '红包转账', '报销退税', '闲置回血', '其他收入'],
+};
+
+const BUILTIN_EXPENSE_RULES = [
+  // 餐饮 - 咖啡茶饮 (拿铁因子核心)
+  { re: /瑞幸|luckin|星巴克|starbucks|霸王茶姬|喜茶|heytea|蜜雪冰城|库迪|cotti|奈雪|一点点|茶百道|古茗|沪上阿姨|茶颜悦色|manner|m\s*stand|tims|挪瓦|爷爷不泡茶|书亦烧仙草|益禾堂|柠季|咖啡|奶茶|茶饮/i, cat: '餐饮', sub: '咖啡茶饮' },
+  // 餐饮 - 零食烘焙与便利店
+  { re: /罗森|lawson|全家|familymart|7-eleven|711|美宜佳|便利蜂|喜士多|红旗连锁|好利来|鲍师傅|泸溪河|良品铺子|三只松鼠|百草味|零食很忙|赵一鸣|绝味|周黑鸭|紫燕百味鸡|面包|蛋糕|烘焙|甜品/i, cat: '餐饮', sub: '零食烘焙' },
+  // 餐饮 - 买菜生鲜
+  { re: /叮咚买菜|盒马|朴朴|小象超市|美团买菜|山姆|sam's|奥乐齐|aldi|开市客|costco|永辉|大润发|沃尔玛|物美|华润万家|钱大妈|百果园|鲜丰水果|胖东来|菜市场|生鲜|果蔬|超市/i, cat: '餐饮', sub: '买菜生鲜' },
+  // 餐饮 - 外卖快餐
+  { re: /美团外卖|饿了么|拉扎斯|麦当劳|金拱门|肯德基|kfc|百胜|汉堡王|塔斯汀|必胜客|萨莉亚|老乡鸡|乡村基|大米先生|真功夫|吉野家|永和大王|米村拌饭|沙县|兰州拉面|麻辣烫|杨国福|张亮|螺蛳粉|米线|面馆|快餐|便当|外卖/i, cat: '餐饮', sub: '外卖快餐' },
+  // 餐饮 - 正餐聚餐
+  { re: /海底捞|太二|西贝|外婆家|绿茶餐厅|费大厨|小菜园|凑凑|呷哺|八合里|潮汕牛肉|烤肉|火锅|日料|寿司|烧烤|酒楼|饭店|餐饮|美食|食堂/i, cat: '餐饮', sub: '正餐聚餐' },
+
+  // 交通 - 打车网约
+  { re: /滴滴|高德打车|花小猪|曹操出行|t3出行|享道出行|如祺出行|首汽约车|神州专车|阳光出行|嘀嗒出行|网约车|出租车|代驾/i, cat: '交通', sub: '打车网约' },
+  // 交通 - 地铁公交单车
+  { re: /地铁|轨道交通|公交|一卡通|乘车码|羊城通|深圳通|上海公共交通|北京一卡通|天府通|武汉通|长安通|哈啰|青桔|美团单车|共享单车/i, cat: '交通', sub: '地铁公交' },
+  // 交通 - 高铁机票
+  { re: /12306|中国铁路|铁路客票|东方航空|南方航空|中国国航|海南航空|春秋航空|吉祥航空|厦门航空|四川航空|深圳航空|机票|火车票|机场巴士/i, cat: '交通', sub: '高铁机票' },
+  // 交通 - 加油充电
+  { re: /中国石化|中国石油|中海油|壳牌|道达尔|特来电|星星充电|小桔充电|蔚来能源|理想超充|特斯拉|极氪能源|国家电网充电|加油站|充电桩/i, cat: '交通', sub: '加油充电' },
+  // 交通 - 停车高速
+  { re: /捷停车|etcp|科拓|停车场|泊车|停车费|etc|高速通行|路桥费|洗车|养车|途虎/i, cat: '交通', sub: '停车高速' },
+
+  // 购物 - 数码电器
+  { re: /apple|苹果旗舰|小米之家|小米商城|华为商城|荣耀商城|大疆|dji|联想|索尼|sony|苏宁易购|顺电|数码|电脑|配件/i, cat: '购物', sub: '数码电器' },
+  // 购物 - 服饰美妆
+  { re: /优衣库|uniqlo|迪卡侬|zara|无印良品|muji|耐克|nike|阿迪达斯|adidas|安踏|李宁|波司登|唯品会|得物|屈臣氏|丝芙兰|话梅|完美日记|服饰|女装|男装|鞋|美妆|护肤|理发|美发/i, cat: '购物', sub: '服饰美妆' },
+  // 购物 - 日用百货
+  { re: /名创优品|miniso|宜家|ikea|网易严选|杂物社|九木杂物社|屈臣氏|日用|百货|家居|纸巾|洗衣液/i, cat: '购物', sub: '日用百货' },
+  // 购物 - 综合电商
+  { re: /淘宝|天猫|京东|拼多多|抖音电商|快手电商|小红书商城|微店|有赞|苏宁|闲鱼/i, cat: '购物', sub: '综合电商' },
+
+  // 居家
+  { re: /自如|贝壳|链家|相寓|泊寓|房租|物业|业主委员会|住房公积金/i, cat: '居家', sub: '房租物业' },
+  { re: /供电|国网|南方电网|电费|水务|自来水|水费|燃气|天然气|供暖|暖气费/i, cat: '居家', sub: '水电燃气' },
+  { re: /中国移动|中国联通|中国电信|中国广电|话费|流量充值|宽带/i, cat: '居家', sub: '话费宽带' },
+  { re: /顺丰|京东快递|菜鸟|中通|圆通|申通|韵达|极兔|邮政|ems|丰巢|闪送|货拉拉|天鹅到家|家政|保洁|干洗/i, cat: '居家', sub: '快递家政' },
+
+  // 娱乐
+  { re: /腾讯视频|爱奇艺|优酷|芒果tv|哔哩哔哩|bilibili|b站|网易云音乐|qq音乐|酷狗|apple\s*music|spotify|netflix|联合会员|影视会员/i, cat: '娱乐', sub: '影音会员' },
+  { re: /steam|腾讯游戏|米哈游|原神|星穹铁道|网易游戏|暴雪|playstation|nintendo|任天堂|泡泡玛特|盲盒|电玩|网吧/i, cat: '娱乐', sub: '游戏充值' },
+  { re: /猫眼|淘票票|万达影城|电影院|影城|大麦|摩天轮票务|秀动|演唱会|话剧|脱口秀|ktv/i, cat: '娱乐', sub: '电影演出' },
+  { re: /携程|去哪儿|飞猪|同程|华住|全季|汉庭|橘子水晶|亚朵|锦江|如家|维也纳|万豪|希尔顿|民宿|爱彼迎|景区|门票|迪士尼|环球影城|酒店/i, cat: '娱乐', sub: '旅游酒店' },
+  { re: /keep|乐刻|超级猩猩|中航健身|威尔仕|游泳馆|羽毛球|网球|篮球|滑雪|健身/i, cat: '娱乐', sub: '运动健身' },
+
+  // 医疗
+  { re: /医院|门诊|社区卫生|妇幼|口腔|牙科|眼科|挂号|医保/i, cat: '医疗', sub: '医院门诊' },
+  { re: /大参林|老百姓大药房|益丰|一心堂|海王星辰|同仁堂|国大药房|叮当快药|京东大药房|阿里健康|药房|药店/i, cat: '医疗', sub: '药店购药' },
+  { re: /美年大健康|爱康国宾|慈铭体检|疫苗|体检/i, cat: '医疗', sub: '体检保健' },
+
+  // 学习 & 效率云服务
+  { re: /阿里云|腾讯云|华为云|cloudflare|github|openai|claude|cursor|面包多|爱发电|百度网盘|夸克网盘|阿里云盘|wps|微软|office|icloud|印象笔记|语雀|notion|滴答清单/i, cat: '学习', sub: '效率云服务' },
+  { re: /当当|京东图书|新华书店|微信读书|得到|樊登|知乎盐选|书店|图书/i, cat: '学习', sub: '书籍资料' },
+  { re: /驾校|考试|报名费|培训|网课|教育|雅思|托福|公考/i, cat: '学习', sub: '课程培训' },
+
+  // 人情 & 宠物
+  { re: /微信红包|发红包|红包|礼金|随礼|份子钱/i, cat: '人情', sub: '红包礼金' },
+  { re: /鲜花|花店|礼品|茅台|五粮液|茶叶/i, cat: '人情', sub: '请客送礼' },
+  { re: /腾讯公益|蚂蚁森林|壹基金|红十字|公益|捐款/i, cat: '人情', sub: '公益捐赠' },
+  { re: /瑞鹏|新瑞鹏|宠物医院|绝育|驱虫/i, cat: '宠物', sub: '宠物医疗' },
+  { re: /宠物|猫粮|狗粮|猫砂|波奇|皇家|渴望/i, cat: '宠物', sub: '宠粮用品' },
+];
+
+const BUILTIN_INCOME_RULES = [
+  { re: /工资|薪资|代发工资|薪酬|月薪|年终奖|奖金|绩效/i, cat: '收入', sub: '工资薪金' },
+  { re: /收益发放|理财收益|利息|分红|体验金收益/i, cat: '收入', sub: '理财收益' },
+  { re: /闲鱼|转转|二手|回收|卖书/i, cat: '收入', sub: '闲置回血' },
+  { re: /报销|退税|个税退税|补贴|津贴|公积金提取|医保报销/i, cat: '收入', sub: '报销退税' },
+  { re: /稿费|咨询费|兼职|劳务|面包多|爱发电|赞赏|分成/i, cat: '收入', sub: '兼职副业' },
+  { re: /红包|转账|群收款/i, cat: '收入', sub: '红包转账' },
+];
+
+/**
+ * Checks whether a transaction is a Neutral internal capital movement
+ * (money-market pool deposit/redeem, credit card / Huabei repayment, cash withdrawal/top-up, deposit freeze).
+ */
+function detectNeutralTransaction(tx, options = {}) {
+  const { treatWealthYieldAsIncome = true, familyMemberNames = [] } = options;
+  const hay = `${tx.rawCategory} ${tx.counterparty} ${tx.item} ${tx.status} ${tx.remark}`;
+
+  // Allow investment yield (收益发放) to be counted as real passive income if enabled
+  if (treatWealthYieldAsIncome && /收益发放|利息入账|理财分红/.test(hay) && tx.grossAmount > 0) {
+    return { isNeutral: false, reason: '' };
+  }
+
+  // 1. Wealth & money-market pools (零钱通 / 余额宝 / 余利宝 / 理财通 / 朝朝宝 / 基金本金申赎)
+  if (
+    /零钱通|余利宝|余额宝|理财通|朝朝宝|活钱\+|基金申购|基金赎回|货币基金|定期理财|黄金积存|蚂蚁财富|腾讯理财通|招赢通|买入理财|赎回理财/.test(
+      hay
+    )
+  ) {
+    return { isNeutral: true, reason: '理财资金池本金流转(零钱通/余额宝等)', subType: 'WEALTH_POOL', targetAccount: extractPoolName(hay) };
+  }
+
+  // 2. Credit card / Huabei / Baitiao loan repayments (prevent double counting credit purchases!)
+  if (
+    /信用卡还款|还信用卡|花呗还款|自动还款-花呗|花呗自动还款|白条还款|京东白条还款|借呗还款|金条还款|微粒贷还款|偿还欠款|账单还款|信用借还/.test(
+      hay
+    ) ||
+    tx.status === '还款成功'
+  ) {
+    return { isNeutral: true, reason: '信用卡/花呗还款(防重复计支出)', subType: 'CREDIT_REPAYMENT', targetAccount: extractRepayTarget(hay) };
+  }
+
+  // 3. Self withdrawal / top-up / bank transfer
+  if (
+    /零钱提现|提现到银行卡|余额提现|^提现$|零钱充值|余额充值|^充值$|银行卡转入|转入零钱|转出到卡|本人账户/.test(
+      hay
+    ) ||
+    /^(?:充值成功|提现已到账)$/.test(tx.status)
+  ) {
+    return { isNeutral: true, reason: '本人提现与充值内部流转', subType: 'SELF_TRANSFER', targetAccount: '银行储蓄卡' };
+  }
+
+  // 4. Deposit freeze / unfreeze / pre-authorization
+  if (/押金冻结|押金退还|退还押金|芝麻信用免押|免押金|预授权|解冻|冻结/.test(hay) || /^(?:冻结|解冻)$/.test(tx.status)) {
+    return { isNeutral: true, reason: '押金冻结/解冻免押流转', subType: 'DEPOSIT_FREEZE', targetAccount: '' };
+  }
+
+  // 5. Intra-family transfer between merged family members (when >=2 family member nicknames configured)
+  if (familyMemberNames.length >= 2 && /转账|亲属卡|红包/.test(hay)) {
+    const cleanCp = tx.counterparty.replace(/^\*+/, '').trim();
+    if (cleanCp && familyMemberNames.some((n) => n && n !== tx.member && (tx.counterparty.includes(n) || n.includes(cleanCp)))) {
+      return { isNeutral: true, reason: '家庭成员内部互转抵消', subType: 'FAMILY_INTERNAL', targetAccount: tx.counterparty };
+    }
+  }
+
+  // 6. Platform explicitly marked non-income/expense ('/' | '不计收支' | '资金转移')
+  if (/^(\/|不计收支|资金转移|中性交易)$/.test(tx.rawDirection)) {
+    return { isNeutral: true, reason: '平台原生标记不计收支', subType: 'PLATFORM_NEUTRAL', targetAccount: '' };
+  }
+
+  return { isNeutral: false, reason: '', subType: '', targetAccount: '' };
+}
+
+function extractPoolName(hay) {
+  if (/零钱通/.test(hay)) return '微信零钱通';
+  if (/余利宝/.test(hay)) return '支付宝余利宝';
+  if (/余额宝/.test(hay)) return '支付宝余额宝';
+  if (/朝朝宝/.test(hay)) return '招商银行朝朝宝';
+  if (/理财通/.test(hay)) return '腾讯理财通';
+  return '理财资金池';
+}
+
+function extractRepayTarget(hay) {
+  if (/花呗/.test(hay)) return '支付宝花呗';
+  if (/白条/.test(hay)) return '京东白条';
+  const bankM = /([\u4e00-\u9fa5]{2,6}银行信用卡)/.exec(hay);
+  if (bankM) return bankM[1];
+  return '信用卡账户';
+}
+
+/**
+ * Classifies a transaction into { category, subCategory } using custom user rules first,
+ * followed by 230+ built-in Chinese merchant rules and platform fallback hints.
+ */
+function classifyTransaction(tx, customRules = []) {
+  const hay = `${tx.counterparty} ${tx.item} ${tx.rawCategory} ${tx.remark}`;
+  const hayLower = hay.toLowerCase();
+
+  // 1. User custom keyword rules (highest priority)
+  for (const rule of customRules) {
+    if (rule && rule.keyword && hayLower.includes(String(rule.keyword).toLowerCase())) {
+      return {
+        category: rule.category || '其他',
+        subCategory: rule.subCategory || '',
+        matchedBy: `自定义规则(${rule.keyword})`,
+      };
+    }
+  }
+
+  // 2. Income classification
+  if (tx.effectiveDirection === '收入') {
+    for (const r of BUILTIN_INCOME_RULES) {
+      if (r.re.test(hay)) {
+        return { category: r.cat, subCategory: r.sub, matchedBy: '内置收入词库' };
+      }
+    }
+    return { category: '收入', subCategory: '其他收入', matchedBy: '默认收入' };
+  }
+
+  // 3. Expense classification via 230+ merchant rules
+  for (const r of BUILTIN_EXPENSE_RULES) {
+    if (r.re.test(hay)) {
+      return { category: r.cat, subCategory: r.sub, matchedBy: '内置商户词库' };
+    }
+  }
+
+  // 4. Fallback to Alipay / WeChat native category hints
+  const rc = tx.rawCategory || '';
+  if (/餐饮|美食/.test(rc)) return { category: '餐饮', subCategory: '正餐聚餐', matchedBy: '平台分类映射' };
+  if (/交通|出行/.test(rc)) return { category: '交通', subCategory: '地铁公交', matchedBy: '平台分类映射' };
+  if (/日用|百货|购物|服饰|数码/.test(rc)) return { category: '购物', subCategory: '综合电商', matchedBy: '平台分类映射' };
+  if (/住房|物业|生活缴费|充值缴费/.test(rc)) return { category: '居家', subCategory: '水电燃气', matchedBy: '平台分类映射' };
+  if (/文化|休闲|娱乐|酒店|旅游/.test(rc)) return { category: '娱乐', subCategory: '影音会员', matchedBy: '平台分类映射' };
+  if (/医疗|健康/.test(rc)) return { category: '医疗', subCategory: '医院门诊', matchedBy: '平台分类映射' };
+  if (/教育|培训/.test(rc)) return { category: '学习', subCategory: '书籍资料', matchedBy: '平台分类映射' };
+  if (/红包/.test(rc)) return { category: '人情', subCategory: '红包礼金', matchedBy: '平台分类映射' };
+  if (/转账/.test(rc)) return { category: '其他', subCategory: '转账支出', matchedBy: '平台分类映射' };
+
+  return { category: '其他', subCategory: '生活杂项', matchedBy: '兜底分类' };
+}
+
+// ============================================================================
+// 5. Dynamic Header Anchoring & Normalization for WeChat / Alipay / Custom CSV
+// ============================================================================
+
+function normalizeTimestamp(raw) {
+  if (!raw) return '';
+  const str = cleanCellText(raw);
+  const m =
+    /(\d{4})\s*[年\-/.]\s*(\d{1,2})\s*[月\-/.]\s*(\d{1,2})日?(?:\s+(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?/.exec(
+      str
+    );
+  if (m) {
+    const yyyy = m[1];
+    const mm = m[2].padStart(2, '0');
+    const dd = m[3].padStart(2, '0');
+    const hh = (m[4] || '00').padStart(2, '0');
+    const mi = (m[5] || '00').padStart(2, '0');
+    const ss = (m[6] || '00').padStart(2, '0');
+    return `${yyyy}-${mm}-${dd} ${hh}:${mi}:${ss}`;
+  }
+  return str;
+}
+
+function normalizeAccountName(platform, rawAccount) {
+  const acc = cleanCellText(rawAccount);
+  if (!acc || acc === '/' || acc === '-' || acc === '无') {
+    return platform === 'WECHAT' ? '微信零钱' : platform === 'ALIPAY' ? '支付宝余额' : '默认账户';
+  }
+  if (platform === 'WECHAT') {
+    if (acc === '零钱') return '微信零钱';
+    if (acc === '零钱通') return '微信零钱通';
+  }
+  if (platform === 'ALIPAY') {
+    if (acc === '账户余额' || acc === '余额') return '支付宝余额';
+    if (acc === '余额宝') return '支付宝余额宝';
+    if (acc === '余利宝') return '支付宝余利宝';
+    if (acc === '花呗') return '支付宝花呗';
+  }
+  return acc.replace(/&amp;/g, '&');
+}
+
+/**
+ * Prepares uploaded raw files (ArrayBuffer / Uint8Array / string), seamlessly unpacking
+ * WeChat .xlsx files and unencrypted .zip archives while catching encrypted ZIPs cleanly.
+ */
+async function prepareBillFilesAsync(files) {
+  const prepared = [];
+  const warnings = [];
+
+  for (const file of files) {
+    const name = file.name || '未命名账单';
+    const lower = name.toLowerCase();
+    const member = file.member || '本人';
+
+    if (typeof file.content === 'string') {
+      prepared.push({ name, rows: parseDelimitedRows(file.content), encoding: 'UTF-8', format: 'CSV', member });
+      continue;
+    }
+
+    const bytes = file.content instanceof Uint8Array ? file.content : new Uint8Array(file.content || 0);
+    const isPkZip =
+      bytes.length >= 4 && bytes[0] === 0x50 && bytes[1] === 0x4b && bytes[2] === 0x03 && bytes[3] === 0x04;
+
+    if (lower.endsWith('.xlsx') && isPkZip) {
+      try {
+        const sheets = await parseXlsxSheetsAsync(bytes);
+        if (sheets.length === 0) {
+          warnings.push(`${name}: XLSX 工作簿为空`);
+        } else {
+          prepared.push({
+            name,
+            rows: sheets[0].rows,
+            encoding: 'XLSX(OOXML)',
+            format: 'XLSX',
+            member,
+          });
+        }
+      } catch (err) {
+        if (err && err.message === 'ENCRYPTED_ARCHIVE') {
+          warnings.push(`${name}: 检测到带密码保护的 Excel 文件，请先输入账单密码另存为无密码文件后再拖入`);
+        } else {
+          warnings.push(`${name}: XLSX 解析失败 (${err.message || err})`);
+        }
+      }
+      continue;
+    }
+
+    if (lower.endsWith('.zip') && isPkZip) {
+      const { entries, encrypted } = await unzipEntriesAsync(bytes);
+      if (encrypted && entries.length === 0) {
+        warnings.push(
+          `${name}: 检测到微信/支付宝导出的加密 ZIP 压缩包！请先用手机端显示的 6 位解压密码解压出里面的 .csv 或 .xlsx 文件后再拖入。`
+        );
+        continue;
+      }
+      const billEntries = entries.filter(
+        (e) => /\.(csv|xlsx|tsv|txt)$/i.test(e.name) && !/(?:^|\/)\.|__MACOSX/i.test(e.name)
+      );
+      if (billEntries.length === 0) {
+        warnings.push(`${name}: 压缩包内未找到 .csv 或 .xlsx 账单文件`);
+        continue;
+      }
+      const nested = await prepareBillFilesAsync(
+        billEntries.map((e) => ({ name: e.name.split('/').pop(), content: e.data, member }))
+      );
+      prepared.push(...nested.prepared);
+      warnings.push(...nested.warnings);
+      continue;
+    }
+
+    const decoded = decodeFileBuffer(bytes);
+    const delim = lower.endsWith('.tsv') ? '\t' : ',';
+    prepared.push({
+      name,
+      rows: parseDelimitedRows(decoded.text, delim),
+      encoding: decoded.encoding,
+      format: 'CSV',
+      member,
+    });
+  }
+
+  return { prepared, warnings };
+}
+
+/**
+ * Dynamically locates header row within first 45 rows and normalizes WeChat / Alipay (New & Legacy) / Custom bills.
+ */
+function parseSinglePreparedBill(preparedFile, fileIndex = 0) {
+  const { name, rows, encoding, format, member = '本人' } = preparedFile;
+  if (!rows || rows.length === 0) {
+    return { platform: 'EMPTY', records: [], encoding, format, detectedOwner: '', warning: `${name}: 空文件` };
+  }
+
+  let headerRowIdx = -1;
+  let platform = 'UNKNOWN';
+  let detectedOwner = '';
+
+  const scanLimit = Math.min(rows.length, 45);
+  for (let i = 0; i < scanLimit; i++) {
+    const r = rows[i].map((c) => cleanCellText(c));
+    const joined = r.join(' ');
+
+    // Capture owner nickname / account hint from metadata banner rows
+    const wxNickM = /微信昵称\s*[:：]\s*\[?([^\]\s,]+)\]?/.exec(joined);
+    if (wxNickM && !detectedOwner) detectedOwner = wxNickM[1];
+    const aliAccM = /(?:支付宝账户|账号|姓名)\s*[:：]\s*\[?([^\]\s,]+)\]?/.exec(joined);
+    if (aliAccM && !detectedOwner) detectedOwner = aliAccM[1];
+
+    const has = (kw) => r.some((cell) => cell === kw || cell.replace(/\s+/g, '') === kw);
+    const hasLike = (re) => r.some((cell) => re.test(cell.replace(/\s+/g, '')));
+
+    if (has('交易时间') && has('交易类型') && has('交易对方')) {
+      headerRowIdx = i;
+      platform = 'WECHAT';
+      break;
+    }
+    if (has('交易时间') && has('交易分类') && has('交易对方')) {
+      headerRowIdx = i;
+      platform = 'ALIPAY';
+      break;
+    }
+    if ((has('交易号') || has('交易订单号')) && (has('交易创建时间') || has('付款时间')) && has('交易对方')) {
+      headerRowIdx = i;
+      platform = 'ALIPAY_LEGACY';
+      break;
+    }
+    if (hasLike(/^(?:交易时间|时间|日期|记账日期)$/) && hasLike(/^(?:金额|金额\(元\)|金额（元）|发生额)$/) && r.filter(Boolean).length >= 3) {
+      headerRowIdx = i;
+      platform = 'CUSTOM';
+      break;
+    }
+  }
+
+  if (headerRowIdx < 0) {
+    return {
+      platform: 'UNRECOGNIZED',
+      records: [],
+      encoding,
+      format,
+      detectedOwner,
+      warning: `${name}: 未能识别标准微信/支付宝账单表头（请确认拖入的是微信或支付宝官方导出的账单明细文件）`,
+    };
+  }
+
+  const headers = rows[headerRowIdx].map((h) => cleanCellText(h).replace(/\s+/g, ''));
+  const colIdx = (...candidates) => {
+    for (const c of candidates) {
+      const target = c.replace(/\s+/g, '');
+      const exact = headers.findIndex((h) => h === target);
+      if (exact >= 0) return exact;
+    }
+    for (const c of candidates) {
+      const target = c.replace(/\s+/g, '');
+      const sub = headers.findIndex((h) => h.includes(target));
+      if (sub >= 0) return sub;
+    }
+    return -1;
+  };
+
+  const idxTime = colIdx('交易时间', '付款时间', '交易创建时间', '时间', '日期', '记账日期');
+  const idxType = colIdx('交易类型', '交易分类', '类型', '分类');
+  const idxCp = colIdx('交易对方', '商户名称', '对方户名', '商户', '摘要');
+  const idxItem = colIdx('商品说明', '商品名称', '商品', '明细');
+  const idxDir = colIdx('收/支', '资金状态', '收支', '类型');
+  const idxAmt = colIdx('金额(元)', '金额（元）', '金额', '发生额');
+  const idxAcc = colIdx('支付方式', '收/付款方式', '账户1', '账户');
+  const idxStatus = colIdx('当前状态', '交易状态', '状态');
+  const idxTxId = colIdx('交易单号', '交易订单号', '交易号', '流水号');
+  const idxMchId = colIdx('商户单号', '商家订单号', '关联单号');
+  const idxRemark = colIdx('备注', '说明');
+
+  const normPlatform = platform === 'ALIPAY_LEGACY' ? 'ALIPAY' : platform;
+  const platformLabel = normPlatform === 'WECHAT' ? '微信支付' : normPlatform === 'ALIPAY' ? '支付宝' : '其他账单';
+
+  const records = [];
+  for (let r = headerRowIdx + 1; r < rows.length; r++) {
+    const cells = rows[r];
+    if (!cells || cells.length === 0) continue;
+    const firstNonEmpty = cells.find((c) => cleanCellText(c) !== '') || '';
+
+    // Stop at Alipay / WeChat summary footer separator lines
+    if (/^-{4,}/.test(firstNonEmpty) || /^(?:共\s*\d+\s*笔|导出时间[:：]|特别提示[:：]|合计[:：])/.test(firstNonEmpty)) {
+      break;
+    }
+
+    const get = (idx) => (idx >= 0 && idx < cells.length ? cleanCellText(cells[idx]) : '');
+    const txTime = normalizeTimestamp(get(idxTime));
+    const rawAmtStr = get(idxAmt);
+    const grossAmount = parseMoney(rawAmtStr);
+
+    if (!txTime && grossAmount === 0) continue;
+    if (!/^\d{4}-\d{2}-\d{2}/.test(txTime)) continue;
+
+    let rawDirection = get(idxDir);
+    if (rawDirection === '已支出') rawDirection = '支出';
+    else if (rawDirection === '已收入') rawDirection = '收入';
+    else if (!rawDirection && /^-/.test(rawAmtStr.replace(/[¥￥\s]/g, ''))) rawDirection = '支出';
+    else if (!rawDirection) rawDirection = '支出';
+
+    const rawItem = get(idxItem);
+    const rawRemark = get(idxRemark);
+
+    records.push({
+      uid: `F${fileIndex}_R${r}`,
+      sourceFile: name,
+      encoding,
+      platform: normPlatform,
+      platformLabel,
+      member: member || '本人',
+      txTime,
+      txMonth: txTime.slice(0, 7),
+      rawCategory: get(idxType),
+      counterparty: get(idxCp) || '未知商户',
+      item: rawItem === '/' ? '' : rawItem,
+      rawDirection,
+      grossAmount,
+      account: normalizeAccountName(normPlatform, get(idxAcc)),
+      status: get(idxStatus) || '交易成功',
+      txId: normalizeOrderId(get(idxTxId)),
+      merchantOrderId: normalizeOrderId(get(idxMchId)),
+      remark: rawRemark === '/' ? '' : rawRemark,
+    });
+  }
+
+  return {
+    platform: normPlatform,
+    records,
+    encoding,
+    format,
+    detectedOwner,
+    warning: null,
+  };
+}
+
+// ============================================================================
+// 6. Core Reconciliation Pipeline: Dedup + Refund Hedging (RF-01..RF-06) + Neutral Strip
+// ============================================================================
+
+function isRefundInflowRecord(rec) {
+  // An original expense row (收/支 === '支出') is NEVER the refund inflow record itself
+  if (rec.rawDirection === '支出') return false;
+
+  const st = rec.status || '';
+  const rc = rec.rawCategory || '';
+  const it = rec.item || '';
+
+  if (rec.platform === 'ALIPAY') {
+    if (st === '退款成功' || rc === '退款' || /退款/.test(st)) return true;
+    if (rec.rawDirection !== '支出' && /^(?:退款|退货退款)/.test(it)) return true;
+    return false;
+  }
+
+  if (rec.platform === 'WECHAT') {
+    if (/退款/.test(rc) || /^(?:已全额退款|已退款|退款成功|对方已退还)/.test(st)) return true;
+    if (rec.rawDirection === '收入' && /退款|退还/.test(`${rc} ${it} ${st}`)) return true;
+    return false;
+  }
+
+  return /退款/.test(`${rc} ${st} ${it}`) && rec.rawDirection !== '支出';
+}
+
+function extractWeChatStatusImpliedRefund(rec) {
+  if (rec.platform !== 'WECHAT' || rec.rawDirection !== '支出') return 0;
+  const st = rec.status || '';
+  if (st === '已全额退款' || st === '对方已退还') {
+    return rec.grossAmount;
+  }
+  const partM = /已退款\s*[(（]\s*[¥￥]?\s*([0-9]+(?:\.[0-9]{1,2})?)\s*[)）]/.exec(st);
+  if (partM) {
+    return parseMoney(partM[1]);
+  }
+  return 0;
+}
+
+function daysBetween(tsA, tsB) {
+  const msA = Date.parse(tsA.replace(' ', 'T') + 'Z');
+  const msB = Date.parse(tsB.replace(' ', 'T') + 'Z');
+  if (Number.isNaN(msA) || Number.isNaN(msB)) return 9999;
+  return Math.abs(msB - msA) / 86400000;
+}
+
+function normalizeCounterpartyForFuzzy(cp) {
+  return String(cp || '')
+    .toLowerCase()
+    .replace(/(?:有限公司|旗舰店|专卖店|专营店|官方|商城|店铺|\s+)/g, '')
+    .trim();
+}
+
+/**
+ * Main reconciliation & analytics engine for 账单净界 BillMergeSafe.
+ *
+ * @param {Array} preparedFiles Output of prepareBillFilesAsync().prepared
+ * @param {Object} options
+ *   - refundMode: 'OFFSET_ORIGINAL' (default) | 'KEEP_SEPARATE'
+ *   - treatWealthYieldAsIncome: boolean (default true)
+ *   - customRules: Array<{keyword, category, subCategory}>
+ *   - manualOverrides: Object { [uid]: { forceRole?: 'ACTIVE'|'NEUTRAL', category?: string, subCategory?: string } }
+ *   - manualRefundBindings: Object { [refundUid]: targetExpenseUid }
+ */
+function processMergedBills(preparedFiles, options = {}) {
+  const {
+    refundMode = 'OFFSET_ORIGINAL',
+    treatWealthYieldAsIncome = true,
+    customRules = [],
+    manualOverrides = {},
+    manualRefundBindings = {},
+  } = options;
+
+  const warnings = [];
+  const fileSummaries = [];
+  const allRawRecords = [];
+  let gbkFixedFiles = 0;
+
+  for (let i = 0; i < preparedFiles.length; i++) {
+    const parsed = parseSinglePreparedBill(preparedFiles[i], i);
+    if (parsed.warning) warnings.push(parsed.warning);
+    if (parsed.encoding === 'GB18030/GBK') gbkFixedFiles++;
+    fileSummaries.push({
+      name: preparedFiles[i].name,
+      platform: parsed.platform,
+      encoding: parsed.encoding,
+      format: parsed.format,
+      member: preparedFiles[i].member || '本人',
+      rowCount: parsed.records.length,
+      detectedOwner: parsed.detectedOwner,
+    });
+    allRawRecords.push(...parsed.records);
+  }
+
+  // 1. Strict Cross-File Deduplication (RF-06: platform + txId)
+  const seenKeys = new Map();
+  const uniqueRecords = [];
+  const duplicateRecords = [];
+
+  for (const rec of allRawRecords) {
+    const dedupKey = rec.txId
+      ? `${rec.platform}::ID::${rec.txId}`
+      : `${rec.platform}::HASH::${rec.txTime}::${rec.counterparty}::${rec.grossAmount}::${rec.rawDirection}::${rec.item}`;
+    if (seenKeys.has(dedupKey)) {
+      duplicateRecords.push({ ...rec, duplicateOfFile: seenKeys.get(dedupKey) });
+    } else {
+      seenKeys.set(dedupKey, rec.sourceFile);
+      uniqueRecords.push({
+        ...rec,
+        hedgedAmount: 0,
+        netAmount: rec.grossAmount,
+        hedgeLogs: [],
+        isCrossMonthHedged: false,
+        recordRole: 'ACTIVE', // 'ACTIVE' | 'NEUTRAL' | 'REFUND_HEDGED' | 'CLOSED_UNPAID'
+        effectiveDirection: rec.rawDirection === '收入' ? '收入' : '支出',
+        neutralReason: '',
+        neutralTargetAccount: '',
+      });
+    }
+  }
+
+  const familyMemberSet = new Set(uniqueRecords.map((r) => r.member).filter(Boolean));
+  const familyMemberNames = [...familyMemberSet];
+
+  // 2. Pre-filter obvious unpaid orders & check neutral transactions first (excluding refund inflows)
+  const expenseCandidates = [];
+  const refundInflows = [];
+
+  for (const rec of uniqueRecords) {
+    if (/^(?:待支付|未支付|等待付款)$/.test(rec.status)) {
+      rec.recordRole = 'CLOSED_UNPAID';
+      rec.netAmount = 0;
+      continue;
+    }
+
+    if (isRefundInflowRecord(rec)) {
+      refundInflows.push(rec);
+      continue;
+    }
+
+    const override = manualOverrides[rec.uid] || {};
+    const neutralCheck = detectNeutralTransaction(rec, { treatWealthYieldAsIncome, familyMemberNames });
+
+    if (override.forceRole === 'NEUTRAL' || (override.forceRole !== 'ACTIVE' && neutralCheck.isNeutral)) {
+      // Hold Alipay '交易关闭' provisionally in case it's a paid-then-100%-refunded order!
+      if (rec.status === '交易关闭' && (rec.merchantOrderId || rec.txId)) {
+        rec._provisionalClosed = true;
+        expenseCandidates.push(rec);
+        continue;
+      }
+      rec.recordRole = 'NEUTRAL';
+      rec.neutralReason = override.forceRole === 'NEUTRAL' ? '手动标记不计收支' : neutralCheck.reason;
+      rec.neutralTargetAccount = neutralCheck.targetAccount || '';
+      rec.effectiveDirection = '转账';
+      continue;
+    }
+
+    if (rec.status === '交易关闭') {
+      // Alipay High-Risk Boundary (Section 2.3): provisionally keep in expenseCandidates to check refund pairing
+      rec._provisionalClosed = true;
+      expenseCandidates.push(rec);
+      continue;
+    }
+
+    if (rec.rawDirection === '支出' || rec._provisionalClosed) {
+      expenseCandidates.push(rec);
+    }
+  }
+
+  // Sort expense candidates chronologically so refunds match the right original order
+  expenseCandidates.sort((a, b) => a.txTime.localeCompare(b.txTime));
+  refundInflows.sort((a, b) => a.txTime.localeCompare(b.txTime));
+
+  // Build lookup indexes for O(1) exact & stem matching (RF-01, RF-02, RF-03, RF-04)
+  const byExactMch = new Map();
+  const byStemMch = new Map();
+  const byTxId = new Map();
+
+  const pushMap = (map, key, item) => {
+    if (!key) return;
+    if (!map.has(key)) map.set(key, []);
+    map.get(key).push(item);
+  };
+
+  for (const exp of expenseCandidates) {
+    if (exp.merchantOrderId) {
+      pushMap(byExactMch, `${exp.platform}::${exp.merchantOrderId}`, exp);
+      pushMap(byStemMch, `${exp.platform}::${exp.merchantOrderId}`, exp);
+    }
+    const stem = extractOrderIdStem(exp.merchantOrderId);
+    if (stem && stem !== exp.merchantOrderId) {
+      pushMap(byStemMch, `${exp.platform}::${stem}`, exp);
+    }
+    pushMap(byTxId, `${exp.platform}::${exp.txId}`, exp);
+  }
+
+  const refundAuditPairs = [];
+  const pendingFuzzyRefunds = [];
+
+  if (refundMode === 'OFFSET_ORIGINAL') {
+    for (const rf of refundInflows) {
+      let target = null;
+      let matchMethod = '';
+
+      // Priority 0: User explicit manual binding from RF-05 queue
+      if (manualRefundBindings[rf.uid]) {
+        const bound = expenseCandidates.find((e) => e.uid === manualRefundBindings[rf.uid]);
+        if (bound && bound.netAmount + 0.001 >= rf.grossAmount) {
+          target = bound;
+          matchMethod = '人工确认绑定';
+        }
+      }
+
+      // Priority 1: Exact merchantOrderId match (RF-01 / RF-02 / RF-03)
+      if (!target && rf.merchantOrderId) {
+        const list = byExactMch.get(`${rf.platform}::${rf.merchantOrderId}`) || [];
+        target = list.find((e) => e.netAmount + 0.001 >= rf.grossAmount) || list.find((e) => e.netAmount > 0);
+        if (target) matchMethod = '商户单号精确匹配';
+      }
+
+      // Priority 2: Stripped prefix/suffix stem match (RF-04: REFUND_xxx or xxx_1)
+      if (!target && rf.merchantOrderId) {
+        const rfStem = extractOrderIdStem(rf.merchantOrderId);
+        if (rfStem) {
+          const list = byStemMch.get(`${rf.platform}::${rfStem}`) || [];
+          target = list.find((e) => e.netAmount + 0.001 >= rf.grossAmount) || list.find((e) => e.netAmount > 0);
+          if (target) matchMethod = '关联单号词干匹配';
+        }
+        if (!target && rfStem) {
+          const txList = byTxId.get(`${rf.platform}::${rfStem}`) || [];
+          target = txList.find((e) => e.netAmount + 0.001 >= rf.grossAmount);
+          if (target) matchMethod = '原交易单号关联匹配';
+        }
+      }
+
+      // Priority 3: Order ID embedded inside item description or remark
+      if (!target) {
+        const textIdM = /(\d{14,32})/.exec(`${rf.item} ${rf.remark}`);
+        if (textIdM) {
+          const refId = textIdM[1];
+          const list = [
+            ...(byTxId.get(`${rf.platform}::${refId}`) || []),
+            ...(byExactMch.get(`${rf.platform}::${refId}`) || []),
+          ];
+          target = list.find((e) => e.netAmount + 0.001 >= rf.grossAmount);
+          if (target) matchMethod = '摘要内嵌原单号匹配';
+        }
+      }
+
+      if (target) {
+        const applied = Math.min(target.netAmount, rf.grossAmount);
+        target.hedgedAmount = Math.round((target.hedgedAmount + applied) * 100) / 100;
+        target.netAmount = Math.max(0, Math.round((target.grossAmount - target.hedgedAmount) * 100) / 100);
+        target._matchedWithRefund = true;
+
+        const crossMonth = Boolean(target.txMonth && rf.txMonth && target.txMonth !== rf.txMonth);
+        if (crossMonth) target.isCrossMonthHedged = true;
+
+        target.hedgeLogs.push({
+          refundUid: rf.uid,
+          refundTime: rf.txTime,
+          refundAmount: applied,
+          crossMonth,
+          matchMethod,
+        });
+
+        const remainder = Math.round((rf.grossAmount - applied) * 100) / 100;
+        if (remainder <= 0.009) {
+          rf.recordRole = 'REFUND_HEDGED';
+          rf.netAmount = 0;
+          rf.hedgedTargetUid = target.uid;
+        } else {
+          // Partial excess refund stays active as income remainder
+          rf.hedgedAmount = applied;
+          rf.netAmount = remainder;
+          rf.effectiveDirection = '收入';
+        }
+
+        refundAuditPairs.push({
+          originalUid: target.uid,
+          originalTime: target.txTime,
+          refundUid: rf.uid,
+          refundTime: rf.txTime,
+          platformLabel: target.platformLabel,
+          counterparty: target.counterparty,
+          originalGross: target.grossAmount,
+          hedgedAmount: applied,
+          remainingNet: target.netAmount,
+          crossMonth,
+          matchMethod,
+          orderId: target.merchantOrderId || target.txId,
+        });
+      } else {
+        // RF-05: No order ID match -> Check fuzzy candidate within 45 days & same normalized counterparty
+        // NEVER silently auto-bind! Put in pendingFuzzyRefunds queue for 1-click human confirmation.
+        const rfCp = normalizeCounterpartyForFuzzy(rf.counterparty);
+        const candidates = expenseCandidates.filter((e) => {
+          if (e.platform !== rf.platform || e.netAmount + 0.001 < rf.grossAmount) return false;
+          if (e.txTime > rf.txTime) return false;
+          if (daysBetween(e.txTime, rf.txTime) > 45) return false;
+          const eCp = normalizeCounterpartyForFuzzy(e.counterparty);
+          return Boolean(rfCp && eCp && (rfCp.includes(eCp) || eCp.includes(rfCp)));
+        });
+
+        if (candidates.length > 0) {
+          pendingFuzzyRefunds.push({
+            refundUid: rf.uid,
+            refundTime: rf.txTime,
+            refundAmount: rf.grossAmount,
+            counterparty: rf.counterparty,
+            item: rf.item,
+            platformLabel: rf.platformLabel,
+            candidates: candidates.slice(0, 4).map((c) => ({
+              expenseUid: c.uid,
+              txTime: c.txTime,
+              counterparty: c.counterparty,
+              item: c.item,
+              grossAmount: c.grossAmount,
+              netAmount: c.netAmount,
+            })),
+          });
+        }
+        // Unmatched refund stays visible as active refund inflow so zero money disappears silently
+        rf.recordRole = 'ACTIVE';
+        rf.effectiveDirection = '收入';
+        rf.isUnmatchedRefund = true;
+      }
+    }
+
+    // Check WeChat status-embedded refund info when refund inflow row was outside exported date window
+    for (const exp of expenseCandidates) {
+      const implied = extractWeChatStatusImpliedRefund(exp);
+      if (implied > exp.hedgedAmount + 0.009) {
+        const extra = Math.min(exp.netAmount, Math.round((implied - exp.hedgedAmount) * 100) / 100);
+        exp.hedgedAmount = Math.round((exp.hedgedAmount + extra) * 100) / 100;
+        exp.netAmount = Math.max(0, Math.round((exp.grossAmount - exp.hedgedAmount) * 100) / 100);
+        exp._matchedWithRefund = true;
+        exp.hedgeLogs.push({
+          refundUid: 'STATUS_IMPLIED',
+          refundTime: exp.txTime,
+          refundAmount: extra,
+          crossMonth: false,
+          matchMethod: '微信状态内嵌退款核销',
+        });
+        refundAuditPairs.push({
+          originalUid: exp.uid,
+          originalTime: exp.txTime,
+          refundUid: 'STATUS_IMPLIED',
+          refundTime: '(跨期状态自动识别)',
+          platformLabel: exp.platformLabel,
+          counterparty: exp.counterparty,
+          originalGross: exp.grossAmount,
+          hedgedAmount: extra,
+          remainingNet: exp.netAmount,
+          crossMonth: false,
+          matchMethod: '微信状态内嵌退款核销',
+          orderId: exp.merchantOrderId || exp.txId,
+        });
+      }
+    }
+  } else {
+    // KEEP_SEPARATE mode: refunds stay as independent inflow records
+    for (const rf of refundInflows) {
+      rf.recordRole = 'ACTIVE';
+      rf.effectiveDirection = '收入';
+    }
+  }
+
+  // Finalize provisional '交易关闭' orders: if NOT matched with any refund, mark as CLOSED_UNPAID
+  for (const exp of expenseCandidates) {
+    if (exp._provisionalClosed && !exp._matchedWithRefund) {
+      exp.recordRole = 'CLOSED_UNPAID';
+      exp.netAmount = 0;
+    }
+  }
+
+  // 3. Categorize all records & apply manual category overrides
+  for (const rec of uniqueRecords) {
+    const ov = manualOverrides[rec.uid] || {};
+    if (rec.recordRole === 'NEUTRAL') {
+      rec.category = '中性流转';
+      rec.subCategory = rec.neutralReason || '内部流转';
+      continue;
+    }
+    if (rec.recordRole === 'REFUND_HEDGED') {
+      rec.category = '退款对冲';
+      rec.subCategory = '已冲抵原消费';
+      continue;
+    }
+    if (rec.recordRole === 'CLOSED_UNPAID') {
+      rec.category = '未成交关闭';
+      rec.subCategory = '不计收支';
+      continue;
+    }
+    if (rec.isUnmatchedRefund) {
+      rec.category = ov.category || '收入';
+      rec.subCategory = ov.subCategory || '独立退款退回';
+      continue;
+    }
+
+    if (ov.category) {
+      rec.category = ov.category;
+      rec.subCategory = ov.subCategory || (CATEGORY_SCHEMA[ov.category] ? CATEGORY_SCHEMA[ov.category][0] : '');
+      rec.matchedBy = '手动指定分类';
+    } else {
+      const cls = classifyTransaction(rec, customRules);
+      rec.category = cls.category;
+      rec.subCategory = cls.subCategory;
+      rec.matchedBy = cls.matchedBy;
+    }
+  }
+
+  // Sort final records descending by timestamp (newest first for table review)
+  uniqueRecords.sort((a, b) => b.txTime.localeCompare(a.txTime));
+
+  // Separate views
+  const activeRecords = uniqueRecords.filter((r) => r.recordRole === 'ACTIVE' && r.netAmount > 0.001);
+  const fullyHedgedOriginals = uniqueRecords.filter(
+    (r) => r.recordRole === 'ACTIVE' && r.hedgedAmount > 0 && r.netAmount <= 0.001
+  );
+  const neutralRecords = uniqueRecords.filter((r) => r.recordRole === 'NEUTRAL');
+  const hedgedRefundRecords = uniqueRecords.filter((r) => r.recordRole === 'REFUND_HEDGED');
+  const closedUnpaidRecords = uniqueRecords.filter((r) => r.recordRole === 'CLOSED_UNPAID');
+
+  const analytics = computeDashboardAnalytics({
+    allRawRecords,
+    uniqueRecords,
+    activeRecords,
+    fullyHedgedOriginals,
+    neutralRecords,
+    hedgedRefundRecords,
+    closedUnpaidRecords,
+    duplicateRecords,
+    refundAuditPairs,
+    pendingFuzzyRefunds,
+    gbkFixedFiles,
+  });
+
+  return {
+    fileSummaries,
+    warnings,
+    allRecords: uniqueRecords,
+    activeRecords,
+    fullyHedgedOriginals,
+    neutralRecords,
+    hedgedRefundRecords,
+    closedUnpaidRecords,
+    duplicateRecords,
+    refundAuditPairs,
+    pendingFuzzyRefunds,
+    analytics,
+  };
+}
+
+// ============================================================================
+// 7. Visual Annual / Monthly Cockpit Analytics (incl. Latte Factor & Family Split)
+// ============================================================================
+
+function computeDashboardAnalytics(ctx) {
+  const {
+    allRawRecords,
+    uniqueRecords,
+    activeRecords,
+    neutralRecords,
+    closedUnpaidRecords,
+    duplicateRecords,
+    refundAuditPairs,
+    pendingFuzzyRefunds,
+    gbkFixedFiles,
+  } = ctx;
+
+  let rawApparentOutflow = 0;
+  for (const r of uniqueRecords) {
+    if (r.rawDirection === '支出' || r.recordRole === 'NEUTRAL') {
+      rawApparentOutflow += r.grossAmount;
+    }
+  }
+
+  let netExpenseTotal = 0;
+  let netIncomeTotal = 0;
+  let activeExpenseCount = 0;
+  let activeIncomeCount = 0;
+
+  const monthlyMap = new Map();
+  const categoryMap = new Map();
+  const merchantMap = new Map();
+  const memberMap = new Map();
+
+  let latteCount = 0;
+  let latteTotal = 0;
+
+  for (const rec of activeRecords) {
+    const month = rec.txMonth || '未知月份';
+    if (!monthlyMap.has(month)) {
+      monthlyMap.set(month, { month, expense: 0, income: 0, count: 0 });
+    }
+    const mEntry = monthlyMap.get(month);
+    mEntry.count++;
+
+    if (rec.effectiveDirection === '支出') {
+      netExpenseTotal += rec.netAmount;
+      activeExpenseCount++;
+      mEntry.expense += rec.netAmount;
+
+      // Category aggregation
+      const cat = rec.category || '其他';
+      if (!categoryMap.has(cat)) categoryMap.set(cat, { category: cat, amount: 0, count: 0 });
+      const cEntry = categoryMap.get(cat);
+      cEntry.amount += rec.netAmount;
+      cEntry.count++;
+
+      // Top merchant aggregation
+      const cp = rec.counterparty || '未知商户';
+      if (!merchantMap.has(cp)) {
+        merchantMap.set(cp, { counterparty: cp, category: cat, amount: 0, count: 0 });
+      }
+      const mer = merchantMap.get(cp);
+      mer.amount += rec.netAmount;
+      mer.count++;
+
+      // Family member aggregation
+      const mem = rec.member || '本人';
+      if (!memberMap.has(mem)) memberMap.set(mem, { member: mem, expense: 0, income: 0, count: 0 });
+      memberMap.get(mem).expense += rec.netAmount;
+      memberMap.get(mem).count++;
+
+      // Latte Factor (<= ¥35 high-frequency coffee/milk-tea/snacks/takeout/convenience store)
+      if (
+        rec.netAmount > 0 &&
+        rec.netAmount <= 35 &&
+        (rec.subCategory === '咖啡茶饮' || rec.subCategory === '零食烘焙' || rec.subCategory === '外卖快餐')
+      ) {
+        latteCount++;
+        latteTotal += rec.netAmount;
+      }
+    } else if (rec.effectiveDirection === '收入') {
+      netIncomeTotal += rec.netAmount;
+      activeIncomeCount++;
+      mEntry.income += rec.netAmount;
+
+      const mem = rec.member || '本人';
+      if (!memberMap.has(mem)) memberMap.set(mem, { member: mem, expense: 0, income: 0, count: 0 });
+      memberMap.get(mem).income += rec.netAmount;
+    }
+  }
+
+  let hedgedRefundTotal = 0;
+  let crossMonthHedgeCount = 0;
+  for (const p of refundAuditPairs) {
+    hedgedRefundTotal += p.hedgedAmount;
+    if (p.crossMonth) crossMonthHedgeCount++;
+  }
+
+  let neutralTotal = 0;
+  for (const n of neutralRecords) neutralTotal += n.grossAmount;
+
+  const netSavings = Math.round((netIncomeTotal - netExpenseTotal) * 100) / 100;
+  const savingsRate =
+    netIncomeTotal > 0 ? Math.max(-999, Math.round(((netIncomeTotal - netExpenseTotal) / netIncomeTotal) * 1000) / 10) : 0;
+  const inflationSqueezed = Math.max(0, Math.round((rawApparentOutflow - netExpenseTotal) * 100) / 100);
+
+  const monthlySeries = [...monthlyMap.values()]
+    .sort((a, b) => a.month.localeCompare(b.month))
+    .map((m) => ({
+      month: m.month,
+      expense: Math.round(m.expense * 100) / 100,
+      income: Math.round(m.income * 100) / 100,
+      net: Math.round((m.income - m.expense) * 100) / 100,
+      count: m.count,
+    }));
+
+  const categoryBreakdown = [...categoryMap.values()]
+    .sort((a, b) => b.amount - a.amount)
+    .map((c) => ({
+      category: c.category,
+      amount: Math.round(c.amount * 100) / 100,
+      count: c.count,
+      sharePct: netExpenseTotal > 0 ? Math.round((c.amount / netExpenseTotal) * 1000) / 10 : 0,
+    }));
+
+  const topMerchants = [...merchantMap.values()]
+    .sort((a, b) => b.amount - a.amount)
+    .slice(0, 15)
+    .map((m) => ({
+      counterparty: m.counterparty,
+      category: m.category,
+      amount: Math.round(m.amount * 100) / 100,
+      count: m.count,
+    }));
+
+  const memberBreakdown = [...memberMap.values()]
+    .sort((a, b) => b.expense - a.expense)
+    .map((m) => ({
+      member: m.member,
+      expense: Math.round(m.expense * 100) / 100,
+      income: Math.round(m.income * 100) / 100,
+      count: m.count,
+      sharePct: netExpenseTotal > 0 ? Math.round((m.expense / netExpenseTotal) * 1000) / 10 : 0,
+    }));
+
+  return {
+    totalRawInputCount: allRawRecords.length,
+    uniqueRecordCount: uniqueRecords.length,
+    duplicateRemovedCount: duplicateRecords.length,
+    closedUnpaidRemovedCount: closedUnpaidRecords.length,
+    gbkFixedFiles,
+    activeRecordCount: activeRecords.length,
+    activeExpenseCount,
+    activeIncomeCount,
+    netExpenseTotal: Math.round(netExpenseTotal * 100) / 100,
+    netIncomeTotal: Math.round(netIncomeTotal * 100) / 100,
+    netSavings,
+    savingsRate,
+    rawApparentOutflow: Math.round(rawApparentOutflow * 100) / 100,
+    inflationSqueezed,
+    hedgedRefundTotal: Math.round(hedgedRefundTotal * 100) / 100,
+    hedgedPairCount: refundAuditPairs.length,
+    crossMonthHedgeCount,
+    pendingFuzzyCount: pendingFuzzyRefunds.length,
+    neutralCount: neutralRecords.length,
+    neutralTotal: Math.round(neutralTotal * 100) / 100,
+    latteFactor: {
+      count: latteCount,
+      total: Math.round(latteTotal * 100) / 100,
+    },
+    monthlySeries,
+    categoryBreakdown,
+    topMerchants,
+    memberBreakdown,
+  };
+}
+
+// ============================================================================
+// 8. Five-Ecosystem Standard Exporters (Excel .xlsx / Clean CSV / 钱迹 / 随手记 / Beancount)
+// ============================================================================
+
+/**
+ * 1) Exports standard 钱迹 App (Qianji) 11-column CSV with UTF-8 BOM:
+ *    时间,分类,二级分类,类型,金额,账户1,账户2,备注,账单标签,手续费,优惠券
+ */
+function exportQianjiCsv(result, options = {}) {
+  const { includeNeutralAsTransfer = false, maxRows = Infinity } = options;
+  const headers = ['时间', '分类', '二级分类', '类型', '金额', '账户1', '账户2', '备注', '账单标签', '手续费', '优惠券'];
+  const sourceList = includeNeutralAsTransfer
+    ? [...result.activeRecords, ...result.neutralRecords].sort((a, b) => b.txTime.localeCompare(a.txTime))
+    : result.activeRecords;
+
+  const sliced = sourceList.slice(0, maxRows);
+  const rows = sliced.map((rec) => {
+    const qTime = rec.txTime.replace(/-/g, '/');
+    const isNeutral = rec.recordRole === 'NEUTRAL';
+    const qType = isNeutral ? '转账' : rec.effectiveDirection === '收入' ? '收入' : '支出';
+    const amt = formatMoney(isNeutral ? rec.grossAmount : rec.netAmount);
+    const acc1 = rec.account || (rec.platform === 'WECHAT' ? '微信零钱' : '支付宝余额');
+    const acc2 = isNeutral ? rec.neutralTargetAccount || '内部流转账户' : '';
+
+    const noteParts = [rec.counterparty, rec.item, rec.remark].filter(Boolean);
+    if (rec.hedgedAmount > 0) {
+      noteParts.push(`[原额${formatMoney(rec.grossAmount)}已对冲退款${formatMoney(rec.hedgedAmount)}]`);
+    }
+    const cleanNote = noteParts.join(' ').replace(/[\r\n]+/g, ' ').trim();
+
+    const tags = ['账单净界'];
+    if (rec.member && rec.member !== '本人') tags.push(rec.member);
+    if (rec.isCrossMonthHedged) tags.push('跨月对冲');
+    else if (rec.hedgedAmount > 0) tags.push('已部分退款');
+    if (isNeutral) tags.push('中性交易');
+
+    return [
+      qTime,
+      isNeutral ? '其他' : rec.category || '其他',
+      isNeutral ? '' : rec.subCategory || '',
+      qType,
+      amt,
+      acc1,
+      acc2,
+      cleanNote,
+      tags.join(' '),
+      '',
+      '',
+    ];
+  });
+
+  return toCsvWithBom(headers, rows, { includeBom: true, protectLongDigits: false });
+}
+
+/**
+ * 2) Exports 随手记 (SuiShouJi) compatible CSV with UTF-8 BOM.
+ */
+function exportSuiShouJiCsv(result, options = {}) {
+  const { maxRows = Infinity } = options;
+  const headers = ['交易类型', '日期', '分类', '子分类', '账户1', '账户2', '金额', '成员', '商家', '备注'];
+  const sliced = result.activeRecords.slice(0, maxRows);
+
+  const rows = sliced.map((rec) => {
+    const note = [rec.item, rec.remark, rec.hedgedAmount > 0 ? `已对冲退款¥${formatMoney(rec.hedgedAmount)}` : '']
+      .filter(Boolean)
+      .join(' ');
+    return [
+      rec.effectiveDirection === '收入' ? '收入' : '支出',
+      rec.txTime,
+      rec.category || '其他',
+      rec.subCategory || '其他',
+      rec.account,
+      '',
+      formatMoney(rec.netAmount),
+      rec.member || '本人',
+      rec.counterparty,
+      note,
+    ];
+  });
+  return toCsvWithBom(headers, rows, { includeBom: true });
+}
+
+/**
+ * 3) Exports pure cleaned merged CSV (UTF-8 BOM, long order IDs formula-protected for Excel).
+ */
+function exportCleanMergedCsv(result, options = {}) {
+  const { maxRows = Infinity } = options;
+  const headers = [
+    '交易时间',
+    '月份',
+    '家庭成员',
+    '来源平台',
+    '收/支',
+    '一级分类',
+    '二级分类',
+    '真实净额(元)',
+    '原始金额(元)',
+    '已对冲退款(元)',
+    '对冲标记',
+    '交易对方',
+    '商品说明',
+    '支付账户',
+    '原始状态',
+    '交易单号',
+    '商户单号',
+    '备注',
+  ];
+  const combined = [...result.activeRecords, ...result.fullyHedgedOriginals]
+    .sort((a, b) => b.txTime.localeCompare(a.txTime))
+    .slice(0, maxRows);
+
+  const rows = combined.map((r) => [
+    r.txTime,
+    r.txMonth,
+    r.member,
+    r.platformLabel,
+    r.effectiveDirection,
+    r.category,
+    r.subCategory,
+    formatMoney(r.netAmount),
+    formatMoney(r.grossAmount),
+    formatMoney(r.hedgedAmount),
+    r.netAmount <= 0.001 && r.hedgedAmount > 0
+      ? '全额退款归零'
+      : r.isCrossMonthHedged
+        ? '跨月退款对冲'
+        : r.hedgedAmount > 0
+          ? '部分退款冲抵'
+          : '正常入账',
+    r.counterparty,
+    r.item,
+    r.account,
+    r.status,
+    r.txId,
+    r.merchantOrderId,
+    r.remark,
+  ]);
+  return toCsvWithBom(headers, rows, { includeBom: true, protectLongDigits: true });
+}
+
+const BEANCOUNT_CATEGORY_MAP = {
+  '餐饮:咖啡茶饮': 'Expenses:Food:CoffeeTea',
+  '餐饮:外卖快餐': 'Expenses:Food:Delivery',
+  '餐饮:正餐聚餐': 'Expenses:Food:Dining',
+  '餐饮:买菜生鲜': 'Expenses:Food:Groceries',
+  '餐饮:零食烘焙': 'Expenses:Food:Snacks',
+  '交通:打车网约': 'Expenses:Transport:RideHail',
+  '交通:地铁公交': 'Expenses:Transport:Transit',
+  '交通:高铁机票': 'Expenses:Transport:TravelTicket',
+  '交通:加油充电': 'Expenses:Transport:CarFuel',
+  '交通:停车高速': 'Expenses:Transport:CarFuel',
+  '购物:综合电商': 'Expenses:Shopping:Ecommerce',
+  '购物:数码电器': 'Expenses:Shopping:Digital',
+  '购物:服饰美妆': 'Expenses:Shopping:Apparel',
+  '购物:日用百货': 'Expenses:Shopping:DailyGoods',
+  '居家:房租物业': 'Expenses:Housing:RentProperty',
+  '居家:水电燃气': 'Expenses:Housing:Utilities',
+  '居家:话费宽带': 'Expenses:Housing:Telecom',
+  '居家:快递家政': 'Expenses:Housing:Telecom',
+  '娱乐:影音会员': 'Expenses:Entertainment:Media',
+  '娱乐:游戏充值': 'Expenses:Entertainment:Games',
+  '娱乐:电影演出': 'Expenses:Entertainment:Games',
+  '娱乐:旅游酒店': 'Expenses:Entertainment:HotelTrip',
+  '娱乐:运动健身': 'Expenses:Entertainment:HotelTrip',
+  '医疗:医院门诊': 'Expenses:Medical:ClinicPharmacy',
+  '医疗:药店购药': 'Expenses:Medical:ClinicPharmacy',
+  '医疗:体检保健': 'Expenses:Medical:ClinicPharmacy',
+  '学习:书籍资料': 'Expenses:Education:BooksCourses',
+  '学习:课程培训': 'Expenses:Education:BooksCourses',
+  '学习:效率云服务': 'Expenses:Education:BooksCourses',
+  '人情:红包礼金': 'Expenses:Social:GiftsRedPacket',
+  '人情:请客送礼': 'Expenses:Social:GiftsRedPacket',
+  '人情:公益捐赠': 'Expenses:Social:GiftsRedPacket',
+  '宠物:宠粮用品': 'Expenses:Pets:Care',
+  '宠物:宠物医疗': 'Expenses:Pets:Care',
+  '收入:工资薪金': 'Income:Salary',
+  '收入:兼职副业': 'Income:SideHustle',
+  '收入:闲置回血': 'Income:SideHustle',
+  '收入:理财收益': 'Income:Investment',
+  '收入:红包转账': 'Income:RedPacketTransfer',
+  '收入:报销退税': 'Income:Other',
+  '收入:其他收入': 'Income:Other',
+};
+
+function mapPaymentAccountToBeancount(account, platform) {
+  const a = String(account || '');
+  if (/花呗/.test(a)) return 'Liabilities:Alipay:Huabei';
+  if (/白条/.test(a)) return 'Liabilities:CreditCard:Baitiao';
+  if (/信用卡/.test(a)) {
+    if (/招商/.test(a)) return 'Liabilities:CreditCard:CMB';
+    if (/工商/.test(a)) return 'Liabilities:CreditCard:ICBC';
+    if (/建设/.test(a)) return 'Liabilities:CreditCard:CCB';
+    if (/交通/.test(a)) return 'Liabilities:CreditCard:BOCOM';
+    return 'Liabilities:CreditCard:General';
+  }
+  if (/零钱通/.test(a)) return 'Assets:WeChat:LingQianTong';
+  if (/微信零钱|零钱/.test(a)) return 'Assets:WeChat:Wallet';
+  if (/余利宝/.test(a)) return 'Assets:Alipay:YuLiBao';
+  if (/余额宝/.test(a)) return 'Assets:Alipay:YuEBao';
+  if (/支付宝/.test(a)) return 'Assets:Alipay:Balance';
+  if (/招商/.test(a)) return 'Assets:Bank:CMB:Checking';
+  if (/工商/.test(a)) return 'Assets:Bank:ICBC:Checking';
+  return platform === 'WECHAT' ? 'Assets:WeChat:Wallet' : 'Assets:Alipay:Balance';
+}
+
+/**
+ * 4) Exports valid Beancount double-entry ledger (.bean) with auto-generated `open` directives.
+ */
+function exportBeancountLedger(result, options = {}) {
+  const { maxRows = Infinity } = options;
+  const chrono = [...result.activeRecords].sort((a, b) => a.txTime.localeCompare(b.txTime)).slice(0, maxRows);
+
+  const usedAccounts = new Set();
+  const entryBlocks = [];
+
+  for (const rec of chrono) {
+    const dateStr = rec.txTime.slice(0, 10);
+    const payAccount = mapPaymentAccountToBeancount(rec.account, rec.platform);
+    const catKey = `${rec.category}:${rec.subCategory}`;
+    const catAccount =
+      BEANCOUNT_CATEGORY_MAP[catKey] ||
+      (rec.effectiveDirection === '收入' ? 'Income:Other' : 'Expenses:Other:Misc');
+
+    usedAccounts.add(payAccount);
+    usedAccounts.add(catAccount);
+
+    const payee = rec.counterparty.replace(/["\\\r\n]/g, '').trim() || '未知商户';
+    const narrationParts = [rec.item || rec.rawCategory || '日常收支'];
+    if (rec.hedgedAmount > 0) {
+      narrationParts.push(`(原¥${formatMoney(rec.grossAmount)}已对冲退款¥${formatMoney(rec.hedgedAmount)})`);
+    }
+    const narration = narrationParts.join(' ').replace(/["\\\r\n]/g, ' ').trim();
+
+    const tags = ['#BillMergeSafe'];
+    if (rec.isCrossMonthHedged) tags.push('#CrossMonthHedged');
+    if (rec.member && rec.member !== '本人') {
+      const safeMember = rec.member.replace(/[^A-Za-z0-9_-]/g, '');
+      if (safeMember) tags.push(`#member-${safeMember}`);
+    }
+
+    const amt = formatMoney(rec.netAmount);
+    const lines = [`${dateStr} * "${payee}" "${narration}" ${tags.join(' ')}`];
+    lines.push(`  time: "${rec.txTime.slice(11, 19)}"`);
+    if (rec.txId) lines.push(`  tx_id: "${rec.txId}"`);
+    if (rec.member) lines.push(`  member: "${rec.member}"`);
+
+    if (rec.effectiveDirection === '支出') {
+      lines.push(`  ${catAccount.padEnd(38)} ${amt} CNY`);
+      lines.push(`  ${payAccount.padEnd(38)} -${amt} CNY`);
+    } else {
+      lines.push(`  ${payAccount.padEnd(38)} ${amt} CNY`);
+      lines.push(`  ${catAccount.padEnd(38)} -${amt} CNY`);
+    }
+    entryBlocks.push(lines.join('\n'));
+  }
+
+  const headerLines = [
+    ';; Generated locally by 账单净界 BillMergeSafe v1.0 (100% Zero-Upload Offline Engine)',
+    'option "title" "账单净界清洗后个人与家庭复式账本"',
+    'option "operating_currency" "CNY"',
+    '',
+    ';; Auto-declared accounts',
+    ...[...usedAccounts].sort().map((acc) => `2020-01-01 open ${acc} CNY`),
+    '',
+  ];
+
+  return headerLines.join('\n') + entryBlocks.join('\n\n') + '\n';
+}
+
+/**
+ * 5) Exports genuine 4-Sheet Excel .xlsx Workbook (Summary Pivot + Net Ledger + Refund Audit + Neutral Archive).
+ */
+function exportMultiSheetXlsx(result, options = {}) {
+  const { maxRows = Infinity } = options;
+  const a = result.analytics;
+
+  // Sheet 1: 年度月度与分类透视汇总
+  const summaryRows = [
+    ['指标项目', '核心数值', '财务口径说明', '附加统计'],
+    ['【一、年度真实收支核心总览】', '', '', ''],
+    ['真实净支出合计 (元)', a.netExpenseTotal, '已剔除中性流转并冲抵全部跨月/部分退款', `${a.activeExpenseCount} 笔有效消费`],
+    ['真实净收入合计 (元)', a.netIncomeTotal, '已剔除退款回流与提现本金', `${a.activeIncomeCount} 笔有效收入`],
+    ['净结余金额 (元)', a.netSavings, `年度储蓄率: ${a.savingsRate}%`, a.netSavings >= 0 ? '正结余健康' : '支出超支预警'],
+    ['原始账面虚高流出 (元)', a.rawApparentOutflow, '未清洗前的账面支出+理财还款总和', `帮您挤掉虚高水分 ¥${formatMoney(a.inflationSqueezed)}`],
+    ['退款自动对冲总额 (元)', a.hedgedRefundTotal, '含同月、跨月及一单多退自动核销', `共核销 ${a.hedgedPairCount} 笔 (跨月 ${a.crossMonthHedgeCount} 笔)`],
+    ['中性交易剥离总额 (元)', a.neutralTotal, '零钱通/余额宝/还信用卡/提现等不计收支', `共剥离 ${a.neutralCount} 笔`],
+    ['拿铁因子 (<=35元高频餐饮)', a.latteFactor.total, '小额咖啡奶茶/外卖/零食便利店累计', `共 ${a.latteFactor.count} 次小额高频消费`],
+    ['重复导入去重 / 未成交剔除', a.duplicateRemovedCount + a.closedUnpaidRemovedCount, `自动去重 ${a.duplicateRemovedCount} 条 · 未付款关闭 ${a.closedUnpaidRemovedCount} 条`, `修复 GBK 乱码文件 ${a.gbkFixedFiles} 份`],
+    ['', '', '', ''],
+    ['【二、月度净收支结余趋势表】', '月度净支出(元)', '月度净收入(元)', '月度净结余(元)'],
+    ...a.monthlySeries.map((m) => [m.month, m.expense, m.income, m.net]),
+    ['', '', '', ''],
+    ['【三、一级消费分类占比排行】', '分类净支出(元)', '消费笔数', '占总支出比例'],
+    ...a.categoryBreakdown.map((c) => [c.category, c.amount, c.count, `${c.sharePct}%`]),
+    ['', '', '', ''],
+    ['【四、Top 15 高频消费商户榜】', '累计净消费(元)', '消费笔数', '所属分类'],
+    ...a.topMerchants.map((m) => [m.counterparty, m.amount, m.count, m.category]),
+  ];
+
+  if (a.memberBreakdown.length > 1) {
+    summaryRows.push(['', '', '', '']);
+    summaryRows.push(['【五、家庭双人合账成员分摊】', '成员净支出(元)', '成员净收入(元)', '家庭支出占比']);
+    for (const mem of a.memberBreakdown) {
+      summaryRows.push([mem.member, mem.expense, mem.income, `${mem.sharePct}%`]);
+    }
+  }
+
+  // Sheet 2: 净收支有效明细 (with AutoFilter & frozen header)
+  const activeSliced = [...result.activeRecords, ...result.fullyHedgedOriginals]
+    .sort((x, y) => y.txTime.localeCompare(x.txTime))
+    .slice(0, maxRows);
+
+  const ledgerSheetRows = [
+    [
+      '交易时间',
+      '月份',
+      '成员',
+      '平台',
+      '收/支',
+      '一级分类',
+      '二级分类',
+      '真实净额(元)',
+      '原始金额(元)',
+      '已对冲退款(元)',
+      '对冲状态',
+      '交易对方',
+      '商品说明',
+      '支付账户',
+      '交易单号',
+      '商户单号',
+      '备注',
+    ],
+    ...activeSliced.map((r) => [
+      r.txTime,
+      r.txMonth,
+      r.member,
+      r.platformLabel,
+      r.effectiveDirection,
+      r.category,
+      r.subCategory,
+      r.netAmount,
+      r.grossAmount,
+      r.hedgedAmount,
+      r.netAmount <= 0.001 && r.hedgedAmount > 0
+        ? '全额退款归零'
+        : r.isCrossMonthHedged
+          ? '跨月对冲'
+          : r.hedgedAmount > 0
+            ? '部分退款冲抵'
+            : '正常',
+      r.counterparty,
+      r.item,
+      r.account,
+      r.txId,
+      r.merchantOrderId,
+      r.remark,
+    ]),
+  ];
+
+  // Sheet 3: 退款对冲核销台账
+  const refundSheetRows = [
+    ['原消费时间', '退款到账时间', '是否跨月', '平台', '交易对方', '原单总额(元)', '本次对冲额(元)', '冲抵后净支出(元)', '匹配方式', '关联商户/交易单号'],
+    ...result.refundAuditPairs.slice(0, maxRows).map((p) => [
+      p.originalTime,
+      p.refundTime,
+      p.crossMonth ? '跨月对冲' : '同月对冲',
+      p.platformLabel,
+      p.counterparty,
+      p.originalGross,
+      p.hedgedAmount,
+      p.remainingNet,
+      p.matchMethod,
+      p.orderId,
+    ]),
+  ];
+
+  // Sheet 4: 中性流水剥离归档
+  const neutralSheetRows = [
+    ['交易时间', '成员', '平台', '剥离原因分类', '金额(元)', '交易对方', '商品说明', '账户', '原始状态', '交易单号'],
+    ...result.neutralRecords.slice(0, maxRows).map((n) => [
+      n.txTime,
+      n.member,
+      n.platformLabel,
+      n.neutralReason,
+      n.grossAmount,
+      n.counterparty,
+      n.item,
+      n.account,
+      n.status,
+      n.txId,
+    ]),
+  ];
+
+  return buildXlsxWorkbook([
+    { name: '1_年度月度透视汇总', rows: summaryRows, numericCols: [1, 2], freezeHeader: true, autoFilter: false },
+    { name: '2_净收支有效明细', rows: ledgerSheetRows, numericCols: [7, 8, 9], freezeHeader: true, autoFilter: true },
+    { name: '3_退款对冲核销台账', rows: refundSheetRows, numericCols: [5, 6, 7], freezeHeader: true, autoFilter: true },
+    { name: '4_中性流水剥离归档', rows: neutralSheetRows, numericCols: [4], freezeHeader: true, autoFilter: true },
+  ]);
+}
+
+    /* global APP_CONFIG, EMBEDDED_SAMPLES, CATEGORY_SCHEMA, prepareBillFilesAsync, processMergedBills, exportMultiSheetXlsx, exportQianjiCsv, exportSuiShouJiCsv, exportCleanMergedCsv, exportBeancountLedger, formatMoney */
+
+(function () {
+  'use strict';
+
+  const STORAGE_KEY_RULES = 'bms_custom_rules_v1';
+
+  const state = {
+    preparedFiles: [],
+    currentMember: '本人',
+    refundMode: 'OFFSET_ORIGINAL',
+    treatWealthYieldAsIncome: true,
+    includeNeutralInQianji: false,
+    customRules: loadSavedRules(),
+    manualOverrides: {},
+    manualRefundBindings: {},
+    result: null,
+    filters: {
+      month: 'ALL',
+      platform: 'ALL',
+      member: 'ALL',
+      direction: 'ALL',
+      category: 'ALL',
+      keyword: '',
+    },
+  };
+
+  function loadSavedRules() {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY_RULES);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function persistRules() {
+    try {
+      window.localStorage.setItem(STORAGE_KEY_RULES, JSON.stringify(state.customRules));
+    } catch {
+      // Ignore file:/// storage restrictions in strict private mode
+    }
+  }
+
+  function $(id) {
+    return document.getElementById(id);
+  }
+
+  function escHtml(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = $('app-toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+  }
+
+  function base64ToUint8Array(b64) {
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes;
+  }
+
+  function triggerDownload(filename, content, mimeType) {
+    const blob =
+      content instanceof Uint8Array
+        ? new Blob([content], { type: mimeType })
+        : new Blob([content], { type: mimeType });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => {
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 500);
+  }
+
+  function openUpgradeModal(reasonText) {
+    const modal = $('upgrade-modal');
+    if (!modal) return;
+    if (reasonText && $('upgrade-modal-reason')) {
+      $('upgrade-modal-reason').textContent = reasonText;
+    }
+    modal.classList.add('open');
+  }
+
+  function closeUpgradeModal() {
+    $('upgrade-modal')?.classList.remove('open');
+  }
+
+  // ==========================================================================
+  // Core File Ingestion & Re-computation
+  // ==========================================================================
+
+  async function ingestRawFileObjects(rawEntries, replaceExisting = false) {
+    if (!rawEntries || rawEntries.length === 0) return;
+    const { prepared, warnings } = await prepareBillFilesAsync(rawEntries);
+
+    if (replaceExisting) {
+      state.preparedFiles = [];
+      state.manualOverrides = {};
+      state.manualRefundBindings = {};
+    }
+
+    state.preparedFiles.push(...prepared);
+    recomputeAndRender(warnings, true);
+  }
+
+  function recomputeAndRender(extraWarnings = [], checkTrialPopup = false) {
+    const res = processMergedBills(state.preparedFiles, {
+      refundMode: state.refundMode,
+      treatWealthYieldAsIncome: state.treatWealthYieldAsIncome,
+      customRules: state.customRules,
+      manualOverrides: state.manualOverrides,
+      manualRefundBindings: state.manualRefundBindings,
+    });
+
+    if (extraWarnings && extraWarnings.length > 0) {
+      res.warnings = [...extraWarnings, ...res.warnings];
+    }
+    state.result = res;
+
+    renderWarnings(res.warnings);
+    renderFilePills(res.fileSummaries);
+    renderKpis(res.analytics);
+    renderFuzzyRefundQueue(res.pendingFuzzyRefunds);
+    renderTrialGateBanner(res, checkTrialPopup);
+    populateFilterDropdowns(res);
+    renderDashboardCharts(res.analytics);
+    renderLedgerTable(res);
+    renderAuditTab(res);
+    renderRuleCountBadge();
+  }
+
+  function renderWarnings(warnings) {
+    const box = $('warning-banner');
+    if (!box) return;
+    if (!warnings || warnings.length === 0) {
+      box.classList.remove('visible');
+      box.innerHTML = '';
+      return;
+    }
+    box.classList.add('visible');
+    box.innerHTML = `<div><strong>⚠️ 文件解析提示：</strong>${warnings.map(escHtml).join(' ｜ ')}</div>`;
+  }
+
+  function renderFilePills(summaries) {
+    const wrap = $('loaded-files-bar');
+    if (!wrap) return;
+    if (!summaries || summaries.length === 0) {
+      wrap.innerHTML = `<span style="font-size:12px;color:#64748b;">尚未载入账单文件（支持同时拖入多份月度/年度微信与支付宝账单，跨文件重叠日期自动去重）</span>`;
+      return;
+    }
+    wrap.innerHTML = summaries
+      .map((f) => {
+        const pBadge =
+          f.platform === 'WECHAT'
+            ? `<span class="tag-wx">微信</span>`
+            : f.platform === 'ALIPAY'
+              ? `<span class="tag-ali">支付宝</span>`
+              : `<span class="tag-neutral">表格</span>`;
+        const gbkBadge =
+          f.encoding === 'GB18030/GBK'
+            ? `<span class="tag-gbk">✓ GBK乱码已自动修复</span>`
+            : f.format === 'XLSX'
+              ? `<span class="tag-gbk">✓ XLSX直读</span>`
+              : '';
+        return `<div class="file-pill">${pBadge} <strong>${escHtml(f.name)}</strong> <span style="color:#64748b;">(${escHtml(f.member)} · ${f.rowCount}行)</span> ${gbkBadge}</div>`;
+      })
+      .join('');
+  }
+
+  function renderKpis(a) {
+    $('kpi-net-expense').textContent = `¥${formatMoney(a.netExpenseTotal)}`;
+    $('kpi-expense-sub').innerHTML =
+      a.inflationSqueezed > 0
+        ? `<span class="kpi-sub-green">✨ 已挤掉虚高水分 ¥${formatMoney(a.inflationSqueezed)}</span> (原账面 ¥${formatMoney(a.rawApparentOutflow)})`
+        : `共 ${a.activeExpenseCount} 笔真实净消费`;
+
+    $('kpi-net-income').textContent = `¥${formatMoney(a.netIncomeTotal)}`;
+    const savSign = a.netSavings >= 0 ? '+' : '';
+    $('kpi-income-sub').textContent = `净结余 ${savSign}¥${formatMoney(a.netSavings)} · 储蓄率 ${a.savingsRate}%`;
+
+    $('kpi-hedged-refund').textContent = `¥${formatMoney(a.hedgedRefundTotal)}`;
+    $('kpi-refund-sub').textContent = `精准核销 ${a.hedgedPairCount} 笔退款 (跨月对冲 ${a.crossMonthHedgeCount} 笔)`;
+
+    $('kpi-neutral-total').textContent = `¥${formatMoney(a.neutralTotal)}`;
+    $('kpi-neutral-sub').textContent = `剥离理财/还款/提现 ${a.neutralCount} 笔 · 去重 ${a.duplicateRemovedCount} 条`;
+  }
+
+  function renderFuzzyRefundQueue(pending) {
+    const bar = $('fuzzy-refund-bar');
+    if (!bar) return;
+    if (!pending || pending.length === 0) {
+      bar.classList.remove('visible');
+      bar.innerHTML = '';
+      return;
+    }
+    bar.classList.add('visible');
+    const htmlItems = pending
+      .map((p) => {
+        const candBtns = p.candidates
+          .map(
+            (c) =>
+              `<button type="button" class="btn btn-sm btn-primary js-bind-fuzzy" data-rf="${escHtml(p.refundUid)}" data-exp="${escHtml(c.expenseUid)}">✅ 冲抵 ${escHtml(c.txTime.slice(0, 10))} ${escHtml(c.counterparty)} (¥${formatMoney(c.netAmount)})</button>`
+          )
+          .join(' ');
+        return `<div style="margin-top:6px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <span>🔍 <strong>[${escHtml(p.platformLabel)}] ${escHtml(p.refundTime.slice(0, 10))} ${escHtml(p.counterparty)}</strong> 无单号退款 <strong>¥${formatMoney(p.refundAmount)}</strong> (${escHtml(p.item || '无备注')})</span>
+          <div>${candBtns}</div>
+        </div>`;
+      })
+      .join('');
+    bar.innerHTML = `<div style="width:100%;">
+      <div><strong>🛡️ 待人工确认模糊退款队列（共 ${pending.length} 笔）：</strong>为防止静默错配，以下无关联单号的退款请点选确认冲抵原单：</div>
+      ${htmlItems}
+    </div>`;
+  }
+
+  function renderTrialGateBanner(res, shouldPopup) {
+    const alertEl = $('trial-limit-alert');
+    if (!alertEl) return;
+    if (!APP_CONFIG.isTrial) {
+      alertEl.classList.remove('visible');
+      return;
+    }
+    const totalActive = res.activeRecords.length;
+    if (totalActive > APP_CONFIG.maxTrialRows) {
+      alertEl.classList.add('visible');
+      $('trial-total-detected').textContent = String(totalActive);
+      if (shouldPopup) {
+        openUpgradeModal(
+          `已成功在本地解析并清洗 ${totalActive} 条有效收支流水（修复 GBK 乱码 ${res.analytics.gbkFixedFiles} 份，对冲退款 ¥${formatMoney(res.analytics.hedgedRefundTotal)}）！在线体验版限免费预览前 ${APP_CONFIG.maxTrialRows} 条，下载离线单文件正式版即可解锁全年上万条无限制导出。`
+        );
+      }
+    } else {
+      alertEl.classList.remove('visible');
+    }
+  }
+
+  // ==========================================================================
+  // Dashboard Pure SVG Charts & Breakdown Panels
+  // ==========================================================================
+
+  function renderDashboardCharts(a) {
+    // 1. Monthly Bar Chart (Pure SVG)
+    const chartWrap = $('svg-monthly-chart');
+    if (chartWrap) {
+      if (!a.monthlySeries || a.monthlySeries.length === 0) {
+        chartWrap.innerHTML = `<div style="padding:38px;text-align:center;color:#94a3b8;">拖入微信/支付宝账单或点击上方「⚡ 一键载入实测样本」立看月度净收支图表</div>`;
+      } else {
+        const series = a.monthlySeries.slice(-12);
+        const W = 640;
+        const H = 250;
+        const padL = 56;
+        const padR = 16;
+        const padT = 24;
+        const padB = 42;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+
+        let maxVal = 100;
+        for (const m of series) {
+          if (m.expense > maxVal) maxVal = m.expense;
+          if (m.income > maxVal) maxVal = m.income;
+        }
+        maxVal = Math.ceil(maxVal * 1.12);
+
+        const gridLines = [0, 0.25, 0.5, 0.75, 1]
+          .map((ratio) => {
+            const y = padT + plotH * (1 - ratio);
+            const labelVal = Math.round(maxVal * ratio);
+            const labelStr = labelVal >= 10000 ? `${(labelVal / 1000).toFixed(0)}k` : String(labelVal);
+            return `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="#e2e8f0" stroke-dasharray="3,3"/>
+                    <text x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="#64748b" font-size="10.5">¥${labelStr}</text>`;
+          })
+          .join('');
+
+        const groupW = plotW / series.length;
+        const barW = Math.min(22, Math.max(8, groupW * 0.3));
+
+        const barsSvg = series
+          .map((m, idx) => {
+            const cx = padL + groupW * (idx + 0.5);
+            const expH = Math.max(2, (m.expense / maxVal) * plotH);
+            const incH = m.income > 0 ? Math.max(2, (m.income / maxVal) * plotH) : 0;
+            const expY = padT + plotH - expH;
+            const incY = padT + plotH - incH;
+            const shortMonth = m.month.length === 7 ? m.month.slice(2) : m.month;
+
+            return `<g>
+              ${
+                incH > 0
+                  ? `<rect x="${(cx - barW - 2).toFixed(1)}" y="${incY.toFixed(1)}" width="${barW.toFixed(1)}" height="${incH.toFixed(1)}" rx="3" fill="#34d399"/>`
+                  : ''
+              }
+              <rect x="${(incH > 0 ? cx + 2 : cx - barW / 2).toFixed(1)}" y="${expY.toFixed(1)}" width="${barW.toFixed(1)}" height="${expH.toFixed(1)}" rx="3" fill="#0f766e"/>
+              <text x="${cx.toFixed(1)}" y="${(expY - 5).toFixed(1)}" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="700">¥${Math.round(m.expense)}</text>
+              <text x="${cx.toFixed(1)}" y="${H - 16}" text-anchor="middle" fill="#475569" font-size="11" font-weight="600">${escHtml(shortMonth)}</text>
+            </g>`;
+          })
+          .join('');
+
+        chartWrap.innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">
+          <g>${gridLines}</g>
+          <g>${barsSvg}</g>
+          <g transform="translate(${padL}, 12)">
+            <rect x="0" y="-8" width="10" height="10" rx="2" fill="#0f766e"/>
+            <text x="14" y="1" fill="#334155" font-size="11" font-weight="600">真实净支出</text>
+            <rect x="86" y="-8" width="10" height="10" rx="2" fill="#34d399"/>
+            <text x="100" y="1" fill="#334155" font-size="11" font-weight="600">真实净收入</text>
+          </g>
+        </svg>`;
+      }
+    }
+
+    // 2. Family Dual-Member Split Panel
+    const famBox = $('family-split-panel');
+    if (famBox) {
+      if (a.memberBreakdown && a.memberBreakdown.length > 1) {
+        famBox.style.display = 'block';
+        famBox.innerHTML = `
+          <div style="font-size:13px;font-weight:700;margin-bottom:8px;color:#0f5132;">💑 家庭双人合账净支出分摊（夫妻/家人内部互转已自动剥离抵消）</div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;">
+            ${a.memberBreakdown
+              .map(
+                (m) => `<div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:9px 12px;">
+                  <div style="display:flex;justify-content:space-between;font-weight:700;font-size:13px;">
+                    <span>👤 ${escHtml(m.member)}</span>
+                    <span style="color:#0f766e;">${m.sharePct}%</span>
+                  </div>
+                  <div style="font-size:15px;font-weight:800;margin-top:2px;">净支出 ¥${formatMoney(m.expense)}</div>
+                  <div style="font-size:11.5px;color:#64748b;">净收入 ¥${formatMoney(m.income)} · ${m.count} 笔消费</div>
+                </div>`
+              )
+              .join('')}
+          </div>`;
+      } else {
+        famBox.style.display = 'none';
+      }
+    }
+
+    // 3. Category Breakdown Progress Bars
+    const catWrap = $('cat-breakdown-list');
+    if (catWrap) {
+      if (!a.categoryBreakdown || a.categoryBreakdown.length === 0) {
+        catWrap.innerHTML = `<div style="color:#94a3b8;font-size:12.5px;padding:18px 0;">暂无消费分类数据</div>`;
+      } else {
+        catWrap.innerHTML = a.categoryBreakdown
+          .slice(0, 8)
+          .map(
+            (c) => `<div class="cat-row">
+              <div class="cat-row-head">
+                <span><strong>${escHtml(c.category)}</strong> <span style="color:#64748b;font-size:11.5px;">(${c.count}笔)</span></span>
+                <span><strong>¥${formatMoney(c.amount)}</strong> <span style="color:#0f766e;font-weight:700;">${c.sharePct}%</span></span>
+              </div>
+              <div class="cat-bar-track"><div class="cat-bar-fill" style="width:${Math.max(3, c.sharePct)}%;"></div></div>
+            </div>`
+          )
+          .join('');
+      }
+    }
+
+    // 4. Latte Factor + Top Merchants
+    const latteEl = $('latte-summary-text');
+    if (latteEl) {
+      latteEl.innerHTML = `累计 <strong>${a.latteFactor.count} 次</strong> ≤¥35 咖啡奶茶/外卖/便利店消费，悄悄花掉 <strong style="color:#b45309;font-size:16px;">¥${formatMoney(a.latteFactor.total)}</strong>`;
+    }
+
+    const merWrap = $('top-merchants-tbody');
+    if (merWrap) {
+      if (!a.topMerchants || a.topMerchants.length === 0) {
+        merWrap.innerHTML = `<tr><td colspan="4" style="text-align:center;color:#94a3b8;padding:14px;">暂无商户数据</td></tr>`;
+      } else {
+        merWrap.innerHTML = a.topMerchants
+          .slice(0, 8)
+          .map(
+            (m, i) => `<tr>
+              <td><strong>#${i + 1}</strong> ${escHtml(m.counterparty)}</td>
+              <td>${escHtml(m.category)}</td>
+              <td>${m.count} 笔</td>
+              <td class="amt-exp">¥${formatMoney(m.amount)}</td>
+            </tr>`
+          )
+          .join('');
+      }
+    }
+  }
+
+  // ==========================================================================
+  // Interactive Cleaned Ledger Table & Inline Category Rule Learning
+  // ==========================================================================
+
+  function populateFilterDropdowns(res) {
+    const months = [...new Set(res.activeRecords.map((r) => r.txMonth).filter(Boolean))].sort().reverse();
+    const members = [...new Set(res.activeRecords.map((r) => r.member).filter(Boolean))];
+    const cats = Object.keys(CATEGORY_SCHEMA);
+
+    const syncSelect = (id, items, allLabel, currentVal) => {
+      const sel = $(id);
+      if (!sel) return;
+      sel.innerHTML =
+        `<option value="ALL">${allLabel}</option>` +
+        items.map((x) => `<option value="${escHtml(x)}">${escHtml(x)}</option>`).join('');
+      if (items.includes(currentVal)) sel.value = currentVal;
+      else sel.value = 'ALL';
+    };
+
+    syncSelect('flt-month', months, '全部月份', state.filters.month);
+    syncSelect('flt-member', members, '全部成员', state.filters.member);
+    syncSelect('flt-category', cats, '全部分类', state.filters.category);
+  }
+
+  function renderLedgerTable(res) {
+    const tbody = $('ledger-tbody');
+    if (!tbody) return;
+
+    const combined = [...res.activeRecords, ...res.fullyHedgedOriginals].sort((a, b) =>
+      b.txTime.localeCompare(a.txTime)
+    );
+
+    // Apply Trial 50-row preview cap BEFORE or ON combined view
+    const maxPreview = APP_CONFIG.isTrial ? APP_CONFIG.maxTrialRows : 2000;
+    const f = state.filters;
+    const kw = f.keyword.trim().toLowerCase();
+
+    const filtered = combined.filter((r) => {
+      if (f.month !== 'ALL' && r.txMonth !== f.month) return false;
+      if (f.platform !== 'ALL' && r.platform !== f.platform) return false;
+      if (f.member !== 'ALL' && r.member !== f.member) return false;
+      if (f.direction !== 'ALL' && r.effectiveDirection !== f.direction) return false;
+      if (f.category !== 'ALL' && r.category !== f.category) return false;
+      if (kw) {
+        const hay = `${r.counterparty} ${r.item} ${r.account} ${r.txId} ${r.merchantOrderId} ${r.remark}`.toLowerCase();
+        if (!hay.includes(kw)) return false;
+      }
+      return true;
+    });
+
+    const visibleRows = filtered.slice(0, maxPreview);
+    $('ledger-count-summary').textContent = APP_CONFIG.isTrial && filtered.length > maxPreview
+      ? `正在预览前 ${visibleRows.length} 条（共筛选出 ${filtered.length} 条，升级离线正式版解锁全量）`
+      : `共 ${filtered.length} 条明细`;
+
+    if (visibleRows.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;padding:26px;color:#94a3b8;">暂无符合筛选条件的收支流水</td></tr>`;
+      return;
+    }
+
+    const catOptions = Object.keys(CATEGORY_SCHEMA);
+
+    tbody.innerHTML = visibleRows
+      .map((r) => {
+        const pTag = r.platform === 'WECHAT' ? `<span class="tag-wx">微信</span>` : `<span class="tag-ali">支付宝</span>`;
+        let hedgeBadge = '';
+        if (r.netAmount <= 0.001 && r.hedgedAmount > 0) {
+          hedgeBadge = `<span class="tag-cross">✓ 已全额退款归零</span>`;
+        } else if (r.isCrossMonthHedged) {
+          hedgeBadge = `<span class="tag-cross">⚡ 跨月对冲 -¥${formatMoney(r.hedgedAmount)}</span>`;
+        } else if (r.hedgedAmount > 0) {
+          hedgeBadge = `<span class="tag-cross">部分退款 -¥${formatMoney(r.hedgedAmount)}</span>`;
+        }
+
+        const amtCell =
+          r.hedgedAmount > 0
+            ? `<span class="${r.effectiveDirection === '收入' ? 'amt-inc' : 'amt-exp'}">${r.effectiveDirection === '收入' ? '+' : '-'}¥${formatMoney(r.netAmount)}</span><span class="amt-strike">¥${formatMoney(r.grossAmount)}</span>`
+            : `<span class="${r.effectiveDirection === '收入' ? 'amt-inc' : 'amt-exp'}">${r.effectiveDirection === '收入' ? '+' : '-'}¥${formatMoney(r.netAmount)}</span>`;
+
+        const selectHtml = `<select class="inline-cat-select js-cat-change" data-uid="${escHtml(r.uid)}" data-cp="${escHtml(r.counterparty)}">
+          ${catOptions
+            .map(
+              (c) => `<option value="${escHtml(c)}" ${c === r.category ? 'selected' : ''}>${escHtml(c)}${c === r.category && r.subCategory ? ' · ' + escHtml(r.subCategory) : ''}</option>`
+            )
+            .join('')}
+        </select>`;
+
+        return `<tr>
+          <td style="white-space:nowrap;">${escHtml(r.txTime)}</td>
+          <td>${pTag} <span style="color:#64748b;font-size:11.5px;">${escHtml(r.member)}</span></td>
+          <td><strong>${escHtml(r.counterparty)}</strong></td>
+          <td style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${escHtml(r.item)}">${escHtml(r.item || '-') } ${hedgeBadge}</td>
+          <td>${selectHtml}</td>
+          <td style="white-space:nowrap;">${amtCell}</td>
+          <td>${escHtml(r.account)}</td>
+          <td><button type="button" class="btn btn-sm btn-outline js-mark-neutral" data-uid="${escHtml(r.uid)}">移入中性</button></td>
+        </tr>`;
+      })
+      .join('');
+  }
+
+  function renderAuditTab(res) {
+    // 1. Refund Audit Pairs
+    const rfTbody = $('audit-refund-tbody');
+    if (rfTbody) {
+      if (res.refundAuditPairs.length === 0) {
+        rfTbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:20px;color:#94a3b8;">当前账单未检测到需要冲抵的退款记录</td></tr>`;
+      } else {
+        rfTbody.innerHTML = res.refundAuditPairs
+          .map(
+            (p) => `<tr>
+              <td>${escHtml(p.originalTime)}</td>
+              <td>${escHtml(p.refundTime)} ${p.crossMonth ? '<span class="tag-cross">跨月对冲</span>' : ''}</td>
+              <td>${escHtml(p.platformLabel)} · <strong>${escHtml(p.counterparty)}</strong></td>
+              <td>¥${formatMoney(p.originalGross)}</td>
+              <td style="color:#d97706;font-weight:700;">-¥${formatMoney(p.hedgedAmount)}</td>
+              <td style="color:#0f766e;font-weight:700;">¥${formatMoney(p.remainingNet)}</td>
+              <td><span class="tag-gbk">${escHtml(p.matchMethod)}</span></td>
+            </tr>`
+          )
+          .join('');
+      }
+    }
+
+    // 2. Neutral Stripped Transactions
+    const neuTbody = $('audit-neutral-tbody');
+    if (neuTbody) {
+      if (res.neutralRecords.length === 0) {
+        neuTbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:20px;color:#94a3b8;">当前账单无被剥离的中性流转记录</td></tr>`;
+      } else {
+        neuTbody.innerHTML = res.neutralRecords
+          .slice(0, APP_CONFIG.isTrial ? 50 : 1000)
+          .map(
+            (n) => `<tr>
+              <td>${escHtml(n.txTime)}</td>
+              <td>${escHtml(n.platformLabel)} (${escHtml(n.member)})</td>
+              <td><span class="tag-neutral">${escHtml(n.neutralReason)}</span></td>
+              <td><strong>${escHtml(n.counterparty)}</strong> · ${escHtml(n.item || '-')}</td>
+              <td style="font-weight:700;">¥${formatMoney(n.grossAmount)}</td>
+              <td>${escHtml(n.account)}</td>
+              <td><button type="button" class="btn btn-sm btn-outline js-restore-active" data-uid="${escHtml(n.uid)}">↩️ 计入收支</button></td>
+            </tr>`
+          )
+          .join('');
+      }
+    }
+  }
+
+  function renderRuleCountBadge() {
+    const el = $('custom-rule-count');
+    if (el) el.textContent = String(state.customRules.length);
+  }
+
+  // ==========================================================================
+  // Export Handlers (Pro Unlimited vs Web Trial 50-Row Gate)
+  // ==========================================================================
+
+  function ensureDataReady() {
+    if (!state.result || (state.result.activeRecords.length === 0 && state.result.neutralRecords.length === 0)) {
+      showToast('请先拖入微信/支付宝账单文件，或点击上方「一键载入实测样本」');
+      return false;
+    }
+    return true;
+  }
+
+  function handleFullExport(kind) {
+    if (!ensureDataReady()) return;
+
+    if (APP_CONFIG.isTrial) {
+      openUpgradeModal(
+        '无限制全量导出（四合一多Sheet精算 .xlsx / 全年钱迹 CSV / Beancount 复式账本 / 家庭双人合账总表）为离线正式版专属能力。下方可免费下载前 50 条预览样本，或 ¥9.90 一步获取终身离线单文件版！'
+      );
+      return;
+    }
+
+    const stamp = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+    if (kind === 'xlsx') {
+      const bytes = exportMultiSheetXlsx(state.result);
+      triggerDownload(
+        `账单净界_年度收支精算四合一总表_${stamp}.xlsx`,
+        bytes,
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+      );
+      showToast('✅ 已导出 4 工作表精算 .xlsx（含首行冻结与自动筛选器）');
+    } else if (kind === 'qianji') {
+      const csv = exportQianjiCsv(state.result, { includeNeutralAsTransfer: state.includeNeutralInQianji });
+      triggerDownload(`钱迹App标准一键导入_${stamp}.csv`, csv, 'text/csv;charset=utf-8');
+      showToast('✅ 已导出钱迹 App 标准 11 列导入 CSV (UTF-8 BOM)');
+    } else if (kind === 'beancount') {
+      const bean = exportBeancountLedger(state.result);
+      triggerDownload(`BillMergeSafe_Ledger_${stamp}.bean`, bean, 'text/plain;charset=utf-8');
+      showToast('✅ 已导出 Beancount 复式记账 .bean 账本文件');
+    } else if (kind === 'suishouji') {
+      const csv = exportSuiShouJiCsv(state.result);
+      triggerDownload(`随手记兼容导入_${stamp}.csv`, csv, 'text/csv;charset=utf-8');
+      showToast('✅ 已导出随手记兼容导入 CSV');
+    } else if (kind === 'clean_csv') {
+      const csv = exportCleanMergedCsv(state.result);
+      triggerDownload(`账单净界_纯净合并对冲总表_${stamp}.csv`, csv, 'text/csv;charset=utf-8');
+      showToast('✅ 已导出纯净合并 CSV (32位长单号已做防变形保护)');
+    }
+  }
+
+  function handleTrial50PreviewExport() {
+    if (!ensureDataReady()) return;
+    const csv = exportQianjiCsv(state.result, { maxRows: APP_CONFIG.maxTrialRows });
+    triggerDownload('账单净界_体验版前50条钱迹与Excel预览.csv', csv, 'text/csv;charset=utf-8');
+    showToast('✅ 已下载前 50 条体验预览 CSV（可在 Excel 或钱迹验证零乱码效果）');
+  }
+
+  // ==========================================================================
+  // Event Listeners & Initialization
+  // ==========================================================================
+
+  function bindEvents() {
+    // Tabs navigation
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const targetId = btn.getAttribute('data-tab');
+        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.tab-pane').forEach((p) => p.classList.remove('active'));
+        btn.classList.add('active');
+        $(targetId)?.classList.add('active');
+      });
+    });
+
+    // Member selector chips
+    document.querySelectorAll('.member-chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('.member-chip').forEach((c) => c.classList.remove('active'));
+        chip.classList.add('active');
+        const m = chip.getAttribute('data-member');
+        if (m === 'CUSTOM') {
+          const inp = $('custom-member-input');
+          inp.style.display = 'inline-block';
+          inp.focus();
+          state.currentMember = inp.value.trim() || '家人B';
+        } else {
+          $('custom-member-input').style.display = 'none';
+          state.currentMember = m;
+        }
+      });
+    });
+
+    $('custom-member-input')?.addEventListener('input', (e) => {
+      state.currentMember = e.target.value.trim() || '家人B';
+    });
+
+    // Export guide drawer toggle
+    $('btn-toggle-guide')?.addEventListener('click', () => {
+      $('export-guide-drawer')?.classList.toggle('open');
+    });
+
+    // Dropzone & File Input
+    const dz = $('bill-dropzone');
+    const fileInput = $('bill-file-input');
+
+    dz?.addEventListener('click', () => fileInput?.click());
+    dz?.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dz.classList.add('dragover');
+    });
+    dz?.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+    dz?.addEventListener('drop', async (e) => {
+      e.preventDefault();
+      dz.classList.remove('dragover');
+      const files = [...(e.dataTransfer?.files || [])];
+      await readBrowserFiles(files);
+    });
+
+    fileInput?.addEventListener('change', async (e) => {
+      const files = [...(e.target.files || [])];
+      await readBrowserFiles(files);
+      fileInput.value = '';
+    });
+
+    async function readBrowserFiles(files) {
+      if (files.length === 0) return;
+      const entries = [];
+      for (const f of files) {
+        const buf = await f.arrayBuffer();
+        entries.push({ name: f.name, content: new Uint8Array(buf), member: state.currentMember });
+      }
+      await ingestRawFileObjects(entries, false);
+      showToast(`✅ 已本地合并解析 ${files.length} 份账单（0 字节上传外网）`);
+    }
+
+    // 1-Click Sample 1: Personal WeChat + Alipay GBK + Cross-Month Refund + Neutral Stripping
+    $('btn-load-sample')?.addEventListener('click', async () => {
+      const aliGbkBytes = base64ToUint8Array(EMBEDDED_SAMPLES.alipayGbkBase64);
+      const singleWxCsv = EMBEDDED_SAMPLES.wechatPersonalCsv
+        .split(/\r?\n/)
+        .filter((line) => !line.includes('夫妻内部互转'))
+        .join('\r\n');
+      await ingestRawFileObjects(
+        [
+          { name: '微信支付账单(202612-202701).csv', content: singleWxCsv, member: '本人' },
+          { name: '支付宝交易明细_GBK原件(202612-202701).csv', content: aliGbkBytes, member: '本人' },
+        ],
+        true
+      );
+      showToast('⚡ 已载入「微信 + 支付宝 GBK 跨月退款对冲」实测样本！');
+    });
+
+    // 1-Click Sample 2: Husband + Wife Family Merge Sample
+    $('btn-load-family-sample')?.addEventListener('click', async () => {
+      const aliGbkBytes = base64ToUint8Array(EMBEDDED_SAMPLES.alipayGbkBase64);
+      await ingestRawFileObjects(
+        [
+          { name: '老公_微信账单.csv', content: EMBEDDED_SAMPLES.wechatPersonalCsv, member: '老公(阿白)' },
+          { name: '老公_支付宝GBK账单.csv', content: aliGbkBytes, member: '老公(阿白)' },
+          { name: '老婆_微信与日常账单.csv', content: EMBEDDED_SAMPLES.spouseCsv, member: '老婆(小美)' },
+        ],
+        true
+      );
+      showToast('💑 已载入「夫妻双人年度合账」样本（夫妻内部互转 ¥5,200 已自动抵消）！');
+    });
+
+    // Clear all
+    $('btn-clear-all')?.addEventListener('click', () => {
+      state.preparedFiles = [];
+      state.manualOverrides = {};
+      state.manualRefundBindings = {};
+      recomputeAndRender([], false);
+      showToast('已清空本地内存中的账单数据');
+    });
+
+    // Filters & Refund Mode Switch
+    ['flt-month', 'flt-platform', 'flt-member', 'flt-direction', 'flt-category'].forEach((id) => {
+      $(id)?.addEventListener('change', (e) => {
+        const key = id.replace('flt-', '');
+        state.filters[key] = e.target.value;
+        if (state.result) renderLedgerTable(state.result);
+      });
+    });
+
+    $('flt-keyword')?.addEventListener('input', (e) => {
+      state.filters.keyword = e.target.value;
+      if (state.result) renderLedgerTable(state.result);
+    });
+
+    $('sel-refund-mode')?.addEventListener('change', (e) => {
+      state.refundMode = e.target.value;
+      recomputeAndRender([], false);
+    });
+
+    $('chk-qianji-neutral')?.addEventListener('change', (e) => {
+      state.includeNeutralInQianji = Boolean(e.target.checked);
+    });
+
+    // Delegated table actions (inline category change, mark neutral, restore active, bind fuzzy refund)
+    document.body.addEventListener('change', (e) => {
+      const target = e.target;
+      if (target && target.classList.contains('js-cat-change')) {
+        const uid = target.getAttribute('data-uid');
+        const cp = target.getAttribute('data-cp');
+        const newCat = target.value;
+        const defaultSub = CATEGORY_SCHEMA[newCat] ? CATEGORY_SCHEMA[newCat][0] : '';
+
+        state.manualOverrides[uid] = {
+          ...(state.manualOverrides[uid] || {}),
+          category: newCat,
+          subCategory: defaultSub,
+        };
+
+        // Auto-memorize merchant rule if counterparty is meaningful
+        if (cp && cp !== '未知商户' && cp.length >= 2) {
+          const existingIdx = state.customRules.findIndex((r) => r.keyword.toLowerCase() === cp.toLowerCase());
+          const ruleObj = { keyword: cp, category: newCat, subCategory: defaultSub };
+          if (existingIdx >= 0) state.customRules[existingIdx] = ruleObj;
+          else state.customRules.unshift(ruleObj);
+          persistRules();
+        }
+
+        recomputeAndRender([], false);
+        showToast(`✅ 已将「${cp}」归为【${newCat}】并自动记住规则`);
+      }
+    });
+
+    document.body.addEventListener('click', (e) => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+
+      if (btn.classList.contains('js-mark-neutral')) {
+        const uid = btn.getAttribute('data-uid');
+        state.manualOverrides[uid] = { ...(state.manualOverrides[uid] || {}), forceRole: 'NEUTRAL' };
+        recomputeAndRender([], false);
+        showToast('已将该笔流水移入「中性交易（不计收支）」');
+      } else if (btn.classList.contains('js-restore-active')) {
+        const uid = btn.getAttribute('data-uid');
+        state.manualOverrides[uid] = { ...(state.manualOverrides[uid] || {}), forceRole: 'ACTIVE' };
+        recomputeAndRender([], false);
+        showToast('已将该笔流水恢复计入有效收支');
+      } else if (btn.classList.contains('js-bind-fuzzy')) {
+        const rfUid = btn.getAttribute('data-rf');
+        const expUid = btn.getAttribute('data-exp');
+        state.manualRefundBindings[rfUid] = expUid;
+        recomputeAndRender([], false);
+        showToast('✅ 已确认关联冲抵该笔退款！');
+      } else if (btn.hasAttribute('data-export')) {
+        handleFullExport(btn.getAttribute('data-export'));
+      }
+    });
+
+    $('btn-trial-preview-csv')?.addEventListener('click', handleTrial50PreviewExport);
+
+    // Rules JSON Import / Export
+    $('btn-export-rules')?.addEventListener('click', () => {
+      const payload = JSON.stringify(
+        {
+          packName: 'BillMergeSafe 用户自定义商户分类记忆库',
+          exportedAt: new Date().toISOString(),
+          rules: state.customRules,
+        },
+        null,
+        2
+      );
+      triggerDownload('BillMergeSafe_商户分类规则包.json', payload, 'application/json;charset=utf-8');
+      showToast(`✅ 已导出 ${state.customRules.length} 条自定义商户分类规则`);
+    });
+
+    $('btn-import-rules')?.addEventListener('click', () => $('rules-file-input')?.click());
+    $('rules-file-input')?.addEventListener('change', async (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      try {
+        const txt = await f.text();
+        const obj = JSON.parse(txt);
+        const list = Array.isArray(obj) ? obj : Array.isArray(obj.rules) ? obj.rules : [];
+        let added = 0;
+        for (const r of list) {
+          if (r && r.keyword && r.category) {
+            const idx = state.customRules.findIndex((x) => x.keyword.toLowerCase() === String(r.keyword).toLowerCase());
+            if (idx >= 0) state.customRules[idx] = r;
+            else {
+              state.customRules.push(r);
+              added++;
+            }
+          }
+        }
+        persistRules();
+        recomputeAndRender([], false);
+        showToast(`✅ 成功导入并合并 ${added} 条新商户分类规则（当前共 ${state.customRules.length} 条）`);
+      } catch {
+        showToast('⚠️ JSON 规则包格式有误，请检查文件');
+      }
+      e.target.value = '';
+    });
+
+    // Upgrade modal close
+    $('btn-close-upgrade')?.addEventListener('click', closeUpgradeModal);
+    $('upgrade-modal')?.addEventListener('click', (e) => {
+      if (e.target === $('upgrade-modal')) closeUpgradeModal();
+    });
+    document.querySelectorAll('.js-go-buy').forEach((el) => {
+      el.addEventListener('click', () => closeUpgradeModal());
+    });
+  }
+
+  bindEvents();
+  recomputeAndRender([], false);
+})();
+
+  </script>
+</body>
+</html>
