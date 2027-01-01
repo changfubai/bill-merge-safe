@@ -3573,12 +3573,44 @@ function mapPaymentAccountToBeancount(account, platform) {
   return platform === 'WECHAT' ? 'Assets:WeChat:Wallet' : 'Assets:Alipay:Balance';
 }
 
+function memberToBeancountTag(member, isMultiMember, memberSlugMap) {
+  const m = String(member || '').trim();
+  if (!m) return '';
+  if (!isMultiMember && m === '本人') return '';
+  if (memberSlugMap.has(m)) return memberSlugMap.get(m);
+
+  let slug = '';
+  if (/老公|丈夫|先生/.test(m)) slug = 'husband';
+  else if (/老婆|妻子|太太|媳妇/.test(m)) slug = 'wife';
+  else if (/伴侣|配偶|对象/.test(m)) slug = 'partner';
+  else if (m === '本人' || /自己|本人/.test(m)) slug = 'self';
+  else {
+    const ascii = m.replace(/[^A-Za-z0-9_-]/g, '');
+    slug = ascii || `M${memberSlugMap.size + 1}`;
+  }
+
+  // Ensure uniqueness across distinct members
+  const usedSlugs = new Set(memberSlugMap.values());
+  let uniqueSlug = slug;
+  let seq = 2;
+  while (usedSlugs.has(`#member-${uniqueSlug}`)) {
+    uniqueSlug = `${slug}${seq++}`;
+  }
+  const tag = `#member-${uniqueSlug}`;
+  memberSlugMap.set(m, tag);
+  return tag;
+}
+
 /**
  * 4) Exports valid Beancount double-entry ledger (.bean) with auto-generated `open` directives.
  */
 function exportBeancountLedger(result, options = {}) {
   const { maxRows = Infinity } = options;
   const chrono = [...result.activeRecords].sort((a, b) => a.txTime.localeCompare(b.txTime)).slice(0, maxRows);
+
+  const distinctMembers = new Set(chrono.map((r) => String(r.member || '').trim()).filter(Boolean));
+  const isMultiMember = distinctMembers.size > 1;
+  const memberSlugMap = new Map();
 
   const usedAccounts = new Set();
   const entryBlocks = [];
@@ -3603,10 +3635,8 @@ function exportBeancountLedger(result, options = {}) {
 
     const tags = ['#BillMergeSafe'];
     if (rec.isCrossMonthHedged) tags.push('#CrossMonthHedged');
-    if (rec.member && rec.member !== '本人') {
-      const safeMember = rec.member.replace(/[^A-Za-z0-9_-]/g, '');
-      if (safeMember) tags.push(`#member-${safeMember}`);
-    }
+    const memberTag = memberToBeancountTag(rec.member, isMultiMember, memberSlugMap);
+    if (memberTag) tags.push(memberTag);
 
     const amt = formatMoney(rec.netAmount);
     const lines = [`${dateStr} * "${payee}" "${narration}" ${tags.join(' ')}`];
