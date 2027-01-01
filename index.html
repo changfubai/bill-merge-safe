@@ -1375,7 +1375,7 @@ table.data-table tr:hover td {
             <li>✅ 全量解锁导出：<strong>四合一透视精算 .xlsx + 钱迹 CSV + 随手记 + Beancount</strong></li>
             <li>✅ 附赠 30 秒图文上手指南 + 微信/支付宝脱敏实测样本包</li>
           </ul>
-          <a id="mianbaoduo-checkout-btn" data-mbd-url="https://www.goofish.com/item?id=1112043478551" href="https://www.goofish.com/item?id=1112043478551" target="_blank" rel="noopener" class="btn btn-primary" style="width:100%;padding:12px;font-size:14.5px;">⚡ 立即获取个人离线完整版 (¥9.90)</a>
+          <a id="mianbaoduo-checkout-btn" data-mbd-url="https://www.goofish.com/item?id=1112043478551" href="https://www.goofish.com/item?id=1112043478551" class="btn btn-primary" style="width:100%;padding:12px;font-size:14.5px;">⚡ 立即获取个人离线完整版 (¥9.90)</a>
         </div>
 
         <div class="price-card">
@@ -1390,7 +1390,7 @@ table.data-table tr:hover td {
             <li>✅ <strong>《钱迹与随手记多账户体系映射速查表.csv》</strong> + 夫妻内部互转自动抵消样本</li>
             <li>✅ 后续微信/支付宝新账单格式适配与新版本<strong>终身免费更新权益</strong></li>
           </ul>
-          <a id="mianbaoduo-sku2-btn" data-mbd-url="https://www.goofish.com/item?id=1111065603049" href="https://www.goofish.com/item?id=1111065603049" target="_blank" rel="noopener" class="btn btn-amber" style="width:100%;padding:12px;font-size:14.5px;">💑 获取家庭合账+全套模板终身包 (¥19.90)</a>
+          <a id="mianbaoduo-sku2-btn" data-mbd-url="https://www.goofish.com/item?id=1111065603049" href="https://www.goofish.com/item?id=1111065603049" class="btn btn-amber" style="width:100%;padding:12px;font-size:14.5px;">💑 获取家庭合账+全套模板终身包 (¥19.90)</a>
         </div>
       </div>
       <p style="margin-top:14px;font-size:12px;color:#64748b;">
@@ -2379,8 +2379,20 @@ function detectNeutralTransaction(tx, options = {}) {
 
   // 5. Intra-family transfer between merged family members (when >=2 family member nicknames configured)
   if (familyMemberNames.length >= 2 && /转账|亲属卡|红包/.test(hay)) {
+    if (options.pairedFamilyTransferUids && options.pairedFamilyTransferUids.has(tx.uid)) {
+      return { isNeutral: true, reason: '家庭成员内部互转抵消', subType: 'FAMILY_INTERNAL', targetAccount: tx.counterparty };
+    }
     const cleanCp = tx.counterparty.replace(/^\*+/, '').trim();
-    if (cleanCp && familyMemberNames.some((n) => n && n !== tx.member && (tx.counterparty.includes(n) || n.includes(cleanCp)))) {
+    // Guard against 1-char masked names (e.g. "*美") falsely matching strangers against family member "王小美"
+    if (
+      cleanCp &&
+      familyMemberNames.some(
+        (n) =>
+          n &&
+          n !== tx.member &&
+          ((n.length >= 2 && tx.counterparty.includes(n)) || (cleanCp.length >= 2 && n.includes(cleanCp)))
+      )
+    ) {
       return { isNeutral: true, reason: '家庭成员内部互转抵消', subType: 'FAMILY_INTERNAL', targetAccount: tx.counterparty };
     }
   }
@@ -2661,11 +2673,14 @@ function parseSinglePreparedBill(preparedFile, fileIndex = 0) {
   };
 
   const idxTime = colIdx('交易时间', '付款时间', '交易创建时间', '时间', '日期', '记账日期');
+  const idxFallbackTime = colIdx('交易创建时间', '创建时间', '最近修改时间');
   const idxType = colIdx('交易类型', '交易分类', '类型', '分类');
   const idxCp = colIdx('交易对方', '商户名称', '对方户名', '商户', '摘要');
   const idxItem = colIdx('商品说明', '商品名称', '商品', '明细');
   const idxDir = colIdx('收/支', '资金状态', '收支', '类型');
+  const idxDirFallback = colIdx('资金状态');
   const idxAmt = colIdx('金额(元)', '金额（元）', '金额', '发生额');
+  const idxLegacyRefundAmt = colIdx('成功退款（元）', '成功退款(元)', '成功退款');
   const idxAcc = colIdx('支付方式', '收/付款方式', '账户1', '账户');
   const idxStatus = colIdx('当前状态', '交易状态', '状态');
   const idxTxId = colIdx('交易单号', '交易订单号', '交易号', '流水号');
@@ -2687,14 +2702,15 @@ function parseSinglePreparedBill(preparedFile, fileIndex = 0) {
     }
 
     const get = (idx) => (idx >= 0 && idx < cells.length ? cleanCellText(cells[idx]) : '');
-    const txTime = normalizeTimestamp(get(idxTime));
+    const txTime = normalizeTimestamp(get(idxTime) || get(idxFallbackTime));
     const rawAmtStr = get(idxAmt);
     const grossAmount = parseMoney(rawAmtStr);
+    const legacyImpliedRefund = idxLegacyRefundAmt >= 0 ? parseMoney(get(idxLegacyRefundAmt)) : 0;
 
     if (!txTime && grossAmount === 0) continue;
     if (!/^\d{4}-\d{2}-\d{2}/.test(txTime)) continue;
 
-    let rawDirection = get(idxDir);
+    let rawDirection = get(idxDir) || get(idxDirFallback);
     if (rawDirection === '已支出') rawDirection = '支出';
     else if (rawDirection === '已收入') rawDirection = '收入';
     else if (!rawDirection && /^-/.test(rawAmtStr.replace(/[¥￥\s]/g, ''))) rawDirection = '支出';
@@ -2717,6 +2733,7 @@ function parseSinglePreparedBill(preparedFile, fileIndex = 0) {
       item: rawItem === '/' ? '' : rawItem,
       rawDirection,
       grossAmount,
+      legacyImpliedRefund,
       account: normalizeAccountName(normPlatform, get(idxAcc)),
       status: get(idxStatus) || '交易成功',
       txId: normalizeOrderId(get(idxTxId)),
@@ -2860,6 +2877,33 @@ function processMergedBills(preparedFiles, options = {}) {
   const familyMemberSet = new Set(uniqueRecords.map((r) => r.member).filter(Boolean));
   const familyMemberNames = [...familyMemberSet];
 
+  // Pair cross-member opposite-direction transfers (same grossAmount within 24h) so 1-char masked names or default "本人"/"伴侣" tags match safely
+  const pairedFamilyTransferUids = new Set();
+  if (familyMemberNames.length >= 2) {
+    const transferOuts = uniqueRecords.filter(
+      (r) => r.rawDirection === '支出' && r.grossAmount > 0 && /转账|亲属卡|红包/.test(`${r.rawCategory} ${r.counterparty} ${r.item} ${r.remark}`)
+    );
+    const transferIns = uniqueRecords.filter(
+      (r) => r.rawDirection === '收入' && r.grossAmount > 0 && /转账|亲属卡|红包|已收钱/.test(`${r.rawCategory} ${r.counterparty} ${r.item} ${r.status} ${r.remark}`)
+    );
+    const usedIns = new Set();
+    for (const outRec of transferOuts) {
+      const hitIn = transferIns.find(
+        (inRec) =>
+          !usedIns.has(inRec.uid) &&
+          inRec.member !== outRec.member &&
+          inRec.platform === outRec.platform &&
+          Math.abs(inRec.grossAmount - outRec.grossAmount) < 0.01 &&
+          daysBetween(outRec.txTime, inRec.txTime) <= 1
+      );
+      if (hitIn) {
+        usedIns.add(hitIn.uid);
+        pairedFamilyTransferUids.add(outRec.uid);
+        pairedFamilyTransferUids.add(hitIn.uid);
+      }
+    }
+  }
+
   // 2. Pre-filter obvious unpaid orders & check neutral transactions first (excluding refund inflows)
   const expenseCandidates = [];
   const refundInflows = [];
@@ -2877,7 +2921,11 @@ function processMergedBills(preparedFiles, options = {}) {
     }
 
     const override = manualOverrides[rec.uid] || {};
-    const neutralCheck = detectNeutralTransaction(rec, { treatWealthYieldAsIncome, familyMemberNames });
+    const neutralCheck = detectNeutralTransaction(rec, {
+      treatWealthYieldAsIncome,
+      familyMemberNames,
+      pairedFamilyTransferUids,
+    });
 
     if (override.forceRole === 'NEUTRAL' || (override.forceRole !== 'ACTIVE' && neutralCheck.isNeutral)) {
       // Hold Alipay '交易关闭' provisionally in case it's a paid-then-100%-refunded order!
@@ -3065,9 +3113,12 @@ function processMergedBills(preparedFiles, options = {}) {
       }
     }
 
-    // Check WeChat status-embedded refund info when refund inflow row was outside exported date window
+    // Check WeChat status-embedded or Alipay PC legacy column-embedded refund info when refund inflow row was outside exported date window
     for (const exp of expenseCandidates) {
-      const implied = extractWeChatStatusImpliedRefund(exp);
+      const wxImplied = extractWeChatStatusImpliedRefund(exp);
+      const aliLegacyImplied = exp.platform === 'ALIPAY' && exp.rawDirection === '支出' ? Number(exp.legacyImpliedRefund || 0) : 0;
+      const implied = Math.max(wxImplied, aliLegacyImplied);
+      const impliedLabel = wxImplied >= aliLegacyImplied && wxImplied > 0 ? '微信状态内嵌退款核销' : '支付宝成功退款列核销';
       if (implied > exp.hedgedAmount + 0.009) {
         const extra = Math.min(exp.netAmount, Math.round((implied - exp.hedgedAmount) * 100) / 100);
         exp.hedgedAmount = Math.round((exp.hedgedAmount + extra) * 100) / 100;
@@ -3078,7 +3129,7 @@ function processMergedBills(preparedFiles, options = {}) {
           refundTime: exp.txTime,
           refundAmount: extra,
           crossMonth: false,
-          matchMethod: '微信状态内嵌退款核销',
+          matchMethod: impliedLabel,
         });
         refundAuditPairs.push({
           originalUid: exp.uid,
@@ -3091,7 +3142,7 @@ function processMergedBills(preparedFiles, options = {}) {
           hedgedAmount: extra,
           remainingNet: exp.netAmount,
           crossMonth: false,
-          matchMethod: '微信状态内嵌退款核销',
+          matchMethod: impliedLabel,
           orderId: exp.merchantOrderId || exp.txId,
         });
       }
@@ -4235,8 +4286,8 @@ function exportMultiSheetXlsx(result, options = {}) {
       b.txTime.localeCompare(a.txTime)
     );
 
-    // Apply Trial 50-row preview cap BEFORE or ON combined view
-    const maxPreview = APP_CONFIG.isTrial ? APP_CONFIG.maxTrialRows : 2000;
+    // Apply Trial 50-row preview cap BEFORE or ON combined view (cap DOM preview at 500 in Pro so 20k+ annual bills stay silky smooth; exports remain 100% unlimited)
+    const maxPreview = APP_CONFIG.isTrial ? APP_CONFIG.maxTrialRows : 500;
     const f = state.filters;
     const kw = f.keyword.trim().toLowerCase();
 
@@ -4256,7 +4307,9 @@ function exportMultiSheetXlsx(result, options = {}) {
     const visibleRows = filtered.slice(0, maxPreview);
     $('ledger-count-summary').textContent = APP_CONFIG.isTrial && filtered.length > maxPreview
       ? `正在预览前 ${visibleRows.length} 条（共筛选出 ${filtered.length} 条，升级离线正式版解锁全量）`
-      : `共 ${filtered.length} 条明细`;
+      : filtered.length > maxPreview
+        ? `共 ${filtered.length} 条明细（为保障流畅度列表预览前 ${visibleRows.length} 条，导出 Excel/钱迹/CSV 为全量 ${filtered.length} 条）`
+        : `共 ${filtered.length} 条明细`;
 
     if (visibleRows.length === 0) {
       tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;padding:26px;color:#94a3b8;">暂无符合筛选条件的收支流水</td></tr>`;
@@ -4312,6 +4365,7 @@ function exportMultiSheetXlsx(result, options = {}) {
         rfTbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:20px;color:#94a3b8;">当前账单未检测到需要冲抵的退款记录</td></tr>`;
       } else {
         rfTbody.innerHTML = res.refundAuditPairs
+          .slice(0, APP_CONFIG.isTrial ? 50 : 500)
           .map(
             (p) => `<tr>
               <td>${escHtml(p.originalTime)}</td>
@@ -4334,7 +4388,7 @@ function exportMultiSheetXlsx(result, options = {}) {
         neuTbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:20px;color:#94a3b8;">当前账单无被剥离的中性流转记录</td></tr>`;
       } else {
         neuTbody.innerHTML = res.neutralRecords
-          .slice(0, APP_CONFIG.isTrial ? 50 : 1000)
+          .slice(0, APP_CONFIG.isTrial ? 50 : 500)
           .map(
             (n) => `<tr>
               <td>${escHtml(n.txTime)}</td>
