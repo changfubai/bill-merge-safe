@@ -1204,6 +1204,51 @@ button:not(:disabled):active, .btn:not(:disabled):active {
   }
 }
 </style>
+<style id="ah-rsv018-mobile-375-guard">
+@media (max-width: 768px) {
+  html, body {
+    max-width: 100% !important;
+    overflow-x: clip !important;
+  }
+  main, section, article, aside, header, footer, nav, form, fieldset,
+  .container, .wrap, .wrapper, .app-shell, .layout, .grid,
+  .panel, .panel-card, .panel-head, .panel-body, .card {
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+  .ah-step-bar, .ah-steps, .ah-step-pill, .ah-step-text, .ah-step-title, .ah-step-desc,
+  .badge, #bss-trial-notice, .panel-head, .panel-title, h1, h2, h3 {
+    max-width: 100% !important;
+    min-width: 0 !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+    word-break: break-word !important;
+  }
+  .ah-step-pill {
+    flex-wrap: wrap !important;
+  }
+  .tabs, .tab-bar, .tab-list, [role="tablist"],
+  .gd-stage-pane, .gd-stage-top-toolbar, .gd-toolbar-group {
+    max-width: 100% !important;
+    min-width: 0 !important;
+    flex-wrap: wrap !important;
+    overflow-x: auto !important;
+  }
+  table, .data-table {
+    display: block !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    width: 100% !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+  pre, code {
+    max-width: 100% !important;
+    overflow-x: auto !important;
+  }
+}
+</style>
 </head>
 <body>
 <!-- AH_SCENARIO_HUB_START -->
