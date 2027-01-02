@@ -5677,7 +5677,23 @@ function exportMultiSheetXlsx(result, options = {}) {
   }
   .ah-qr-inline-info { flex: 1; min-width: 0; }
   .ah-qr-inline-tag { font-size: 11px; font-weight: 800; color: #6ee7b7; margin-bottom: 3px; }
-  .ah-qr-inline-title { font-size: 13.5px; font-weight: 800; color: #ffffff; margin-bottom: 3px; }
+  .ah-qr-inline-title { font-size: 13.5px; font-weight: 800; color: #ffffff; margin-bottom: 4px; }
+  .ah-qr-inline-skus { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 5px; }
+  .ah-qr-sku-pill {
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    background: rgba(15, 23, 42, 0.65);
+    color: #cbd5e1;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .ah-qr-sku-pill.active {
+    border-color: rgba(52, 211, 153, 0.7);
+    background: rgba(16, 185, 129, 0.28);
+    color: #ffffff;
+  }
   .ah-qr-inline-sub { font-size: 11.5px; color: #cbd5e1; line-height: 1.45; margin-bottom: 7px; }
   .ah-qr-inline-btns { display: flex; gap: 6px; flex-wrap: wrap; }
   .ah-qr-inline-zoom, .ah-qr-inline-copy {
@@ -6308,7 +6324,7 @@ function exportMultiSheetXlsx(result, options = {}) {
       priceEl.textContent = info.price ? (info.price + ' · 支付宝担保') : '支付宝官方担保';
     }
     if (svgHost && window.AutonomyOfflineQr) {
-      svgHost.innerHTML = window.AutonomyOfflineQr.renderSvg(url, { size: 212, margin: 3, fg: '#0f172a', bg: '#ffffff' });
+      svgHost.innerHTML = window.AutonomyOfflineQr.renderSvg(url, { size: 212, margin: 4, fg: '#0f172a', bg: '#ffffff' });
     }
     if (pcFallback) {
       pcFallback.href = url;
@@ -6341,23 +6357,42 @@ function exportMultiSheetXlsx(result, options = {}) {
 
   // 2. Enhance #ah-universal-checkout-backdrop drawers automatically with an inline SVG QR card
   function enhanceCheckoutDrawer(drawerRoot) {
+    if (isMobileViewport()) return;
     if (!drawerRoot || drawerRoot.querySelector('.ah-qr-inline-box')) return;
-    const xianyuAnchor = Array.from(drawerRoot.querySelectorAll('a[href]')).find((a) =>
+    const xianyuAnchors = Array.from(drawerRoot.querySelectorAll('a[href]')).filter((a) =>
       XIANYU_ITEM_RE.test(a.getAttribute('href') || '')
     );
-    if (!xianyuAnchor || !window.AutonomyOfflineQr) return;
-    const url = xianyuAnchor.getAttribute('href');
-    const meta = extractContextLabel(xianyuAnchor);
+    if (!xianyuAnchors.length || !window.AutonomyOfflineQr) return;
 
+    const seenUrls = new Set();
+    const items = [];
+    for (const a of xianyuAnchors) {
+      const u = a.getAttribute('href');
+      if (!u || seenUrls.has(u)) continue;
+      seenUrls.add(u);
+      items.push({ url: u, anchor: a, meta: extractContextLabel(a) });
+    }
+    if (!items.length) return;
+
+    let activeIdx = 0;
     const box = document.createElement('div');
     box.className = 'ah-qr-inline-box';
+    const switcherHtml = items.length > 1
+      ? '<div class="ah-qr-inline-skus">' +
+          items.map((it, idx) =>
+            '<button type="button" class="ah-qr-sku-pill' + (idx === 0 ? ' active' : '') + '" data-qr-idx="' + idx + '">' +
+              (it.meta.price || ('规格' + (idx + 1))) +
+            '</button>'
+          ).join('') +
+        '</div>'
+      : '';
+
     box.innerHTML =
-      '<div class="ah-qr-inline-svg">' +
-        window.AutonomyOfflineQr.renderSvg(url, { size: 108, margin: 2, fg: '#0f172a', bg: '#ffffff' }) +
-      '</div>' +
+      '<div class="ah-qr-inline-svg" id="ah-qr-inline-svg-slot"></div>' +
       '<div class="ah-qr-inline-info">' +
         '<div class="ah-qr-inline-tag">📱 电脑端免登录推荐 · 3 秒担保直拍</div>' +
-        '<div class="ah-qr-inline-title">手机闲鱼 / 支付宝扫左侧码直接拍下</div>' +
+        '<div class="ah-qr-inline-title" id="ah-qr-inline-title-slot">手机闲鱼 / 支付宝扫左侧码直接拍下</div>' +
+        switcherHtml +
         '<div class="ah-qr-inline-sub">无需在电脑网页繁琐登录闲鱼，扫码直达商品页，拍下秒发卡密回本页解锁。</div>' +
         '<div class="ah-qr-inline-btns">' +
           '<button type="button" class="ah-qr-inline-zoom">🔍 放大高清扫码</button>' +
@@ -6365,22 +6400,53 @@ function exportMultiSheetXlsx(result, options = {}) {
         '</div>' +
       '</div>';
 
-    box.querySelector('.ah-qr-inline-zoom').addEventListener('click', () => openXianyuQrModal(url, meta));
+    const renderActive = (idx) => {
+      activeIdx = idx;
+      const cur = items[activeIdx] || items[0];
+      const svgSlot = box.querySelector('#ah-qr-inline-svg-slot');
+      const titleSlot = box.querySelector('#ah-qr-inline-title-slot');
+      if (svgSlot) {
+        svgSlot.innerHTML = window.AutonomyOfflineQr.renderSvg(cur.url, { size: 112, margin: 3, fg: '#0f172a', bg: '#ffffff' });
+      }
+      if (titleSlot) {
+        titleSlot.textContent = '手机闲鱼 / 支付宝扫码直拍' + (cur.meta.price ? '（' + cur.meta.price + '）' : '');
+      }
+      box.querySelectorAll('.ah-qr-sku-pill').forEach((p, i) => {
+        p.classList.toggle('active', i === activeIdx);
+      });
+    };
+
+    renderActive(0);
+
+    box.querySelectorAll('.ah-qr-sku-pill').forEach((pill) => {
+      pill.addEventListener('click', () => {
+        const idx = Number(pill.getAttribute('data-qr-idx') || '0');
+        renderActive(idx);
+      });
+    });
+
+    box.querySelector('.ah-qr-inline-zoom').addEventListener('click', () => {
+      const cur = items[activeIdx] || items[0];
+      openXianyuQrModal(cur.url, cur.meta);
+    });
     const cp = box.querySelector('.ah-qr-inline-copy');
     cp.addEventListener('click', async () => {
-      try { await navigator.clipboard.writeText(url); } catch (_) {}
+      const cur = items[activeIdx] || items[0];
+      try { await navigator.clipboard.writeText(cur.url); } catch (_) {}
       cp.textContent = '✅ 已复制';
       setTimeout(() => { cp.textContent = '📋 复制直链'; }, 2000);
     });
 
-    const hostParent = xianyuAnchor.parentElement;
+    const hostParent = items[0].anchor.parentElement;
     if (hostParent) {
-      hostParent.insertBefore(box, xianyuAnchor);
+      hostParent.insertBefore(box, items[0].anchor);
     }
   }
 
   function observeDrawers() {
     if (typeof MutationObserver === 'undefined' || !document.body) return;
+    const existing = document.getElementById('ah-universal-checkout-backdrop');
+    if (existing) enhanceCheckoutDrawer(existing);
     const obs = new MutationObserver((mutations) => {
       for (const m of mutations) {
         for (const node of m.addedNodes) {
