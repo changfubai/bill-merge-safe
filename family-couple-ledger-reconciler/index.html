@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>夫妻共同账本合并与情侣AA平账工具 — 自动剔除互相转账红包算清全家真实总开销 | 账单净界</title>
+  <meta name="description" content="年底夫妻/情侣合账盘点不再算重吵架！支持同时拖入两人4份微信+支付宝账单，3秒自动剔除互相转生活费、520红包与代付重复记账，支持50/50对半AA或按收入比例一键分摊，100%电脑本地断网运行保隐私。">
+  <meta name="keywords" content="夫妻共同账本合并,情侣AA平账工具,家庭年度账单复盘,剔除夫妻互相转账重复记账,双人微信支付宝合账,2027家庭预算表">
+  <link rel="canonical" href="https://localfirstdev.site/bill-merge-safe/family-couple-ledger-reconciler/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="夫妻 / 情侣 4 份微信支付宝账单 3 秒合账 · 自动剔除互转红包算清家庭真开销">
+  <meta property="og:description" content="老公转生活费+老婆买菜交房租不再被重复算成两笔支出！一键切换对半AA或按收入比例分摊，纯本地离线运行不泄密。">
+  <meta property="og:url" content="https://localfirstdev.site/bill-merge-safe/family-couple-ledger-reconciler/">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "账单净界 - 夫妻家庭双人合账对冲与共同开支平账离线工具",
+        "applicationCategory": "FinanceApplication",
+        "operatingSystem": "Windows, macOS",
+        "url": "https://localfirstdev.site/bill-merge-safe/family-couple-ledger-reconciler/",
+        "offers": { "@type": "Offer", "price": "14.90", "priceCurrency": "CNY" }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "为什么夫妻两人的微信支付宝账单直接加起来会比实际多花好几万？",
+            "acceptedAnswer": { "@type": "Answer", "text": "因为老公转给老婆的生活费、节日红包、替对方代付的钱，在转出方记了一笔支出，接收方花出去时又记了一笔支出。账单净界会自动双向匹配剔除夫妻内部转账，算出全家真正的净花销。" }
+          },
+          {
+            "@type": "Question",
+            "name": "可以按夫妻收入比例（比如 6:4）自动算共同家庭开支分摊吗？",
+            "acceptedAnswer": { "@type": "Answer", "text": "可以！一键切换 50:50 对半平摊、60:40 或 70:30 按收入比例分摊，系统立刻算出双方各自已垫付多少房贷买菜育儿费、谁该补给家庭共同账户多少钱。" }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <style>
+  :root {
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #475569;
+    --line: #e2e8f0;
+    --brand: #059669;
+    --brand-dark: #047857;
+    --brand-soft: #ecfdf5;
+    --warn: #d97706;
+    --warn-soft: #fffbeb;
+    --danger: #dc2626;
+    --danger-soft: #fef2f2;
+    --blue: #2563eb;
+    --blue-soft: #eff6ff;
+    --radius: 16px;
+    --shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    line-height: 1.6;
+  }
+  .num { font-variant-numeric: tabular-nums; }
+  .topbar {
+    background: #0f172a; color: #f8fafc; font-size: 13px; padding: 9px 16px;
+  }
+  .topbar-inner {
+    max-width: 1100px; margin: 0 auto; display: flex; flex-wrap: wrap;
+    align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .topbar a { color: #6ee7b7; text-decoration: none; font-weight: 700; }
+  .topbar a:hover { text-decoration: underline; }
+  .nav-pills { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 24px 16px 88px; }
+  .hero {
+    background: linear-gradient(135deg, #ffffff 0%, #f0fdf4 100%);
+    border: 1px solid #a7f3d0; border-radius: 22px; padding: 28px 26px;
+    box-shadow: var(--shadow); margin-bottom: 20px;
+  }
+  .trust-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
+  }
+  .pill-green { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+  .pill-amber { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+  .pill-blue { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+  h1 { margin: 0 0 10px; font-size: clamp(23px, 3.3vw, 33px); line-height: 1.28; letter-spacing: -0.01em; }
+  .hero-lead { margin: 0 0 18px; font-size: 15.5px; color: #334155; max-width: 860px; }
+  .steps-strip {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+    margin: 16px 0 20px;
+  }
+  .step-box {
+    background: #ffffff; border: 1px solid #d1fae5; border-radius: 12px;
+    padding: 10px 13px; display: flex; align-items: center; gap: 10px; font-size: 13.5px; font-weight: 700;
+  }
+  .step-num {
+    width: 24px; height: 24px; border-radius: 999px; background: var(--brand);
+    color: #fff; font-size: 12.5px; font-weight: 800; display: inline-flex;
+    align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .cta-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .btn-demo {
+    padding: 14px 24px; border-radius: 14px; border: none; cursor: pointer;
+    background: linear-gradient(135deg, #059669 0%, #047857 100%);
+    color: #ffffff; font-size: 16px; font-weight: 800;
+    box-shadow: 0 10px 24px rgba(5, 150, 105, 0.28);
+    transition: transform 0.16s ease, box-shadow 0.16s ease;
+  }
+  .btn-demo:hover { transform: translateY(-2px); box-shadow: 0 14px 28px rgba(5, 150, 105, 0.36); }
+  .btn-buy-outline {
+    padding: 13px 20px; border-radius: 14px; border: 1.5px solid #059669;
+    background: #ffffff; color: #047857; font-size: 15px; font-weight: 800;
+    cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn-buy-outline:hover { background: #ecfdf5; }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 22px; box-shadow: var(--shadow); margin-bottom: 20px;
+  }
+  .card h2 { margin: 0 0 8px; font-size: 20px; }
+  .sub-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .sub-tab {
+    padding: 8px 14px; border-radius: 10px; border: 1.5px solid #cbd5e1;
+    background: #f8fafc; color: #334155; font-size: 13.5px; font-weight: 700; cursor: pointer;
+  }
+  .sub-tab.active { border-color: var(--brand); background: var(--brand-soft); color: var(--brand-dark); }
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 14px 0 18px; }
+  .kpi-card {
+    border-radius: 14px; padding: 14px; border: 1px solid var(--line); background: #f8fafc;
+  }
+  .kpi-card.highlight { background: #ecfdf5; border-color: #6ee7b7; }
+  .kpi-card.warn { background: #fffbeb; border-color: #fde68a; }
+  .kpi-card.strike { background: #fef2f2; border-color: #fecaca; }
+  .kpi-label { font-size: 12.5px; color: var(--muted); font-weight: 700; }
+  .kpi-val { font-size: 23px; font-weight: 900; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .kpi-note { font-size: 11.5px; color: #64748b; margin-top: 4px; }
+  .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 680px; }
+  th { background: #f1f5f9; text-align: left; padding: 10px 12px; font-weight: 800; color: #334155; border-bottom: 1px solid var(--line); }
+  td { padding: 9px 12px; border-bottom: 1px solid #f1f5f9; color: #1e293b; }
+  tr.row-muted td { color: #94a3b8; text-decoration: line-through; background: #fafafa; }
+  tr.row-hedge td { background: #fffbeb; }
+  .tag {
+    display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+  }
+  .tag-ok { background: #dcfce7; color: #166534; }
+  .tag-refund { background: #fef3c7; color: #92400e; }
+  .tag-neutral { background: #e2e8f0; color: #475569; text-decoration: none !important; }
+  .tag-transfer { background: #dbeafe; color: #1e40af; }
+  .dropzone {
+    border: 2px dashed #6ee7b7; background: #f0fdf4; border-radius: 14px;
+    padding: 20px; text-align: center; cursor: pointer; transition: background 0.16s;
+  }
+  .dropzone:hover { background: #dcfce7; }
+  .compare-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .compare-box { border-radius: 14px; padding: 16px; border: 1px solid var(--line); }
+  .compare-bad { background: #fef2f2; border-color: #fecaca; }
+  .compare-good { background: #ecfdf5; border-color: #a7f3d0; }
+  .price-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 14px; }
+  .p-card {
+    border: 1.5px solid var(--line); border-radius: 16px; padding: 18px; background: #ffffff;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .p-card.rec { border-color: #059669; background: linear-gradient(180deg, #f0fdf4 0%, #ffffff 45%); box-shadow: 0 10px 26px rgba(5, 150, 105, 0.12); }
+  .faq-item { border-bottom: 1px solid var(--line); padding: 13px 0; }
+  .faq-item:last-child { border-bottom: none; }
+  .faq-q { font-weight: 800; font-size: 15px; color: #0f172a; margin-bottom: 4px; }
+  .faq-a { font-size: 13.5px; color: #475569; margin: 0; }
+  @media (max-width: 820px) {
+    .steps-strip, .kpi-grid, .compare-grid, .price-cards { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div>💑 <strong>账单净界 · 夫妻与家庭合账专场</strong> · 4 份账单纯本地断网合账，私密流水绝不外传</div>
+      <div class="nav-pills">
+        <a href="../">🏠 完整工作台首页</a>
+        <a href="../wechat-alipay-annual-bill-merger/">📊 个人微信+支付宝去乱码合账专场 →</a>
+        <a href="#buy" data-open-cro="FLAGSHIP">🛒 扫码获取夫妻合账旗舰包（¥14.9 含2027预算表）</a>
+      </div>
+    </div>
+  </div>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="trust-row">
+        <span class="pill pill-amber">💑 专治夫妻/情侣年底合账重复算钱</span>
+        <span class="pill pill-green">🔄 自动剔除互转生活费 &amp; 520 红包虚高水分</span>
+        <span class="pill pill-blue">⚖️ 支持 5:5 对半 AA 或 6:4 按收入比例一键平账</span>
+      </div>
+      <h1>老公转 5000 生活费、老婆拿去买菜交房租，直接加起来算花了 1 万？<br>3 秒剔除夫妻内部互转，算清全家真实净开支与平账明细</h1>
+      <p class="hero-lead">
+        两个人 4 份账单（双方微信 + 双方支付宝）凑在一起盘点全年家庭开支，最头疼的就是<strong>你转给我、我发红包给你、超市退货退款全搅成一团</strong>，手工一条条删要花一整天还容易算错伤感情。点下方按钮，3 秒体验自动双向对冲平账：
+      </p>
+
+      <div class="steps-strip">
+        <div class="step-box"><span class="step-num">1</span><span>点下方按钮加载「夫妻 4 账户真实混流样本」3 秒对冲</span></div>
+        <div class="step-box"><span class="step-num">2</span><span>自由切换「50:50 对半 AA / 60:40 按收入比例」看平账差额</span></div>
+        <div class="step-box"><span class="step-num">3</span><span>扫码入手旗舰包（¥14.90 含双人离线主程序 + 2027 家庭预算表）</span></div>
+      </div>
+
+      <div class="cta-bar">
+        <button type="button" class="btn-demo" id="btn-run-couple-demo">
+          ⚡ 一键加载「夫妻 4 账户生活费互转+育儿房贷样本」· 3 秒算清平账
+        </button>
+        <button type="button" class="btn-buy-outline" data-open-cro="FLAGSHIP">
+          💑 扫码获取夫妻合账旗舰包（¥14.90 含2027家庭预算看板）
+        </button>
+      </div>
+    </section>
+
+    <section class="card" id="couple-stage">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+        <h2 style="margin:0;">🏡 3 秒家庭合账实测：剔除内部互转 + 共同开支智能平账</h2>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span style="font-size:13px;font-weight:700;color:#475569;">分摊比例切换：</span>
+          <button type="button" class="sub-tab active" data-ratio="0.5">50% : 50% 对半平摊</button>
+          <button type="button" class="sub-tab" data-ratio="0.6">60% : 40% 按收入比例</button>
+          <button type="button" class="sub-tab" data-ratio="0.7">70% : 30% 主力承担</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card strike">
+          <div class="kpi-label">❌ 4 份账单直接相加“虚高花销”</div>
+          <div class="kpi-val num" style="color:#dc2626;">¥19,658.00</div>
+          <div class="kpi-note">互转生活费和红包被重复算了两次</div>
+        </div>
+        <div class="kpi-card warn">
+          <div class="kpi-label">💞 自动剔除夫妻互转 &amp; 红包</div>
+          <div class="kpi-val num" style="color:#d97706;">-¥6,040.00</div>
+          <div class="kpi-note">生活费 5000 + 520红包 + 代付红包 520</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">↩️ 自动扣减母婴/超市退货</div>
+          <div class="kpi-val num" style="color:#334155;">-¥399.00</div>
+          <div class="kpi-note">童装尺码不合退货自动冲抵</div>
+        </div>
+        <div class="kpi-card highlight">
+          <div class="kpi-label">✅ 全家真实共同净开支</div>
+          <div class="kpi-val num" style="color:#047857;">¥13,219.00</div>
+          <div class="kpi-note" id="couple-split-note">⚖️ 50:50 平摊每人应担 ¥6,609.50</div>
+        </div>
+      </div>
+
+      <div id="settle-banner" style="background:linear-gradient(90deg,#eff6ff 0%,#ecfdf5 100%);border:1px solid #93c5fd;border-radius:14px;padding:14px 16px;margin-bottom:14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+        <div style="font-size:14px;color:#0f172a;" id="settle-detail-text">
+          👨 <strong>成员A（老公）</strong>实际垫付共同支出 <strong class="num">¥8,500.00</strong> ｜ 👩 <strong>成员B（老婆）</strong>实际垫付共同支出 <strong class="num">¥4,719.00</strong>
+        </div>
+        <div style="font-size:14.5px;font-weight:900;color:#047857;background:#ffffff;padding:6px 12px;border-radius:999px;border:1px solid #6ee7b7;" id="settle-action-pill">
+          ✅ 平账结论：成员B 仅需补给共同小金库 ¥1,890.50 即完全平账
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>时间</th>
+              <th>付款人账户</th>
+              <th>消费 / 转账明细</th>
+              <th>家庭分类</th>
+              <th>原始金额</th>
+              <th>合账智能判定</th>
+              <th>计入家庭总账</th>
+            </tr>
+          </thead>
+          <tbody id="couple-tbody"></tbody>
+        </table>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-top:16px;padding-top:14px;border-top:1px dashed #cbd5e1;">
+        <button type="button" class="sub-tab" id="btn-download-couple-csv" style="border-color:#059669;color:#047857;background:#ecfdf5;">
+          📥 免费下载「夫妻合账与AA分摊样表.csv」用 Excel 查看
+        </button>
+        <button type="button" class="btn-demo" style="padding:11px 18px;font-size:14.5px;" data-open-cro="FLAGSHIP">
+          💑 获取夫妻合账旗舰包 + 2027家庭预算看板（¥14.90）→
+        </button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>📂 先验后买：同时选中你们俩的 2~4 份微信 / 支付宝 CSV 账单本地试跑</h2>
+      <p style="margin:0 0 12px;font-size:14px;color:#475569;">
+        纯浏览器本地内存计算，<strong>你们小两口的工资、红包和消费记录半个字节都不会传到网上</strong>！自动修复苹果 Mac / WPS 支付宝乱码并标记转账红包流水。
+      </p>
+      <label class="dropzone" for="couple-csv-input" id="couple-dropzone">
+        <input type="file" id="couple-csv-input" accept=".csv,.txt" multiple style="display:none;">
+        <div style="font-size:16px;font-weight:800;color:#047857;">💑 点击一次性选中 2~4 份账单 CSV（老公微信/支付宝 + 老婆微信/支付宝）</div>
+        <div style="font-size:12.5px;color:#475569;margin-top:4px;">秒看编码乱码修复 + 内部转账/红包/退款自动识别统计</div>
+      </label>
+      <div id="couple-local-result" style="display:none;margin-top:14px;"></div>
+    </section>
+
+    <section class="card" id="buy">
+      <h2>🎁 一次买断，每年年底全家盘账 5 分钟搞定（0 订阅月费）</h2>
+      <div class="price-cards">
+        <div class="p-card rec">
+          <div>
+            <span class="pill pill-amber">💑 夫妻/情侣合账强烈推荐</span>
+            <h3 style="margin:10px 0 4px;font-size:17px;">夫妻家庭双人合账 + 2027 预算旗舰包</h3>
+            <div class="num" style="font-size:26px;font-weight:900;color:#047857;">¥14.90 <small style="font-size:12px;font-weight:600;color:#64748b;">买断全套</small></div>
+            <p style="font-size:13px;color:#334155;">不限条数合账 4+ 份微信支付宝流水 + 双向剔除夫妻互转生活费红包 + 附赠《2027 个人与家庭年度收支预算储蓄率复盘看板.xlsx》。</p>
+          </div>
+          <button type="button" class="btn-demo" style="width:100%;font-size:14.5px;padding:12px;" data-open-cro="FLAGSHIP">⚡ 闲鱼 / 爱发电扫码秒发（¥14.90）</button>
+        </div>
+
+        <div class="p-card">
+          <div>
+            <span class="pill pill-green">个人复盘特惠</span>
+            <h3 style="margin:10px 0 4px;font-size:17px;">个人年度复盘完整离线版</h3>
+            <div class="num" style="font-size:26px;font-weight:900;color:#0f172a;">¥8.80 <small style="font-size:12px;font-weight:600;color:#64748b;">活动补贴价</small></div>
+            <p style="font-size:13px;color:#475569;">适合单人合并自己的微信+支付宝账单、修复乱码并自动核销退货退款，导出 4 表 Excel 总账。</p>
+          </div>
+          <button type="button" class="btn-buy-outline" style="width:100%;justify-content:center;" data-open-cro="PRO">扫码获取 ¥8.80 个人版 →</button>
+        </div>
+
+        <div class="p-card">
+          <div>
+            <span class="pill pill-blue">记账 App 专用</span>
+            <h3 style="margin:10px 0 4px;font-size:17px;">钱迹 / 随手记免乱码转换卡</h3>
+            <div class="num" style="font-size:26px;font-weight:900;color:#0f172a;">¥4.90 <small style="font-size:12px;font-weight:600;color:#64748b;">破冰尝鲜</small></div>
+            <p style="font-size:13px;color:#475569;">一键把乱码原始账单转换成钱迹、随手记标准导入格式。</p>
+          </div>
+          <button type="button" class="btn-buy-outline" style="width:100%;justify-content:center;" data-open-cro="STARTER">扫码获取 ¥4.90 转换卡 →</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+  (function() {
+    const ROWS = [
+      { t: '2026-12-01 09:00', who: '👨 成员A·微信', m: '微信转账给老婆（12月家用生活费）', cat: '夫妻内部互转', raw: '¥5,000.00', badge: 'tag-transfer|💞 识别夫妻互转·已剔除防重算', net: '¥0.00', paidBy: null, amtNum: 0, cls: 'row-muted' },
+      { t: '2026-12-01 09:01', who: '👩 成员B·微信', m: '收老公微信转账（12月家用生活费）', cat: '夫妻内部互转', raw: '+¥5,000.00', badge: 'tag-transfer|💞 与转出笔双向配对抵消', net: '不计外部收入', paidBy: null, amtNum: 0, cls: 'row-muted' },
+      { t: '2026-12-05 10:30', who: '👨 成员A·支付宝', m: '商业银行住房按揭月供扣款', cat: '家庭房贷共同', raw: '¥6,800.00', badge: 'tag-ok|🏡 家庭共同开支（成员A垫付）', net: '¥6,800.00', paidBy: 'A', amtNum: 6800, cls: '' },
+      { t: '2026-12-08 19:20', who: '👩 成员B·微信', m: '山姆超市全家买菜囤肉与牛奶', cat: '家庭饮食共同', raw: '¥1,620.00', badge: 'tag-ok|🏡 家庭共同开支（成员B垫付）', net: '¥1,620.00', paidBy: 'B', amtNum: 1620, cls: '' },
+      { t: '2026-12-10 21:14', who: '👨 成员A·微信', m: '纪念日微信红包发给老婆', cat: '亲情红包互转', raw: '¥520.00', badge: 'tag-transfer|💞 内部红包对冲不虚增家庭花销', net: '¥0.00', paidBy: null, amtNum: 0, cls: 'row-muted' },
+      { t: '2026-12-12 14:05', who: '👩 成员B·支付宝', m: '宝宝冬季连体羽绒服（退换1件¥399）', cat: '育儿母婴共同', raw: '¥1,198.00', badge: 'tag-refund|↩️ 已扣退货¥399 · 成员B实付¥799', net: '¥799.00', paidBy: 'B', amtNum: 799, cls: 'row-hedge' },
+      { t: '2026-12-16 11:40', who: '👩 成员B·支付宝', m: '小区物业费+冬季燃气水电费', cat: '居家物业共同', raw: '¥2,300.00', badge: 'tag-ok|🏡 家庭共同开支（成员B垫付）', net: '¥2,300.00', paidBy: 'B', amtNum: 2300, cls: '' },
+      { t: '2026-12-20 18:10', who: '👨 成员A·支付宝', m: '家用汽车加油+年度保养保险分摊', cat: '家庭用车共同', raw: '¥1,700.00', badge: 'tag-ok|🏡 家庭共同开支（成员A垫付）', net: '¥1,700.00', paidBy: 'A', amtNum: 1700, cls: '' },
+      { t: '2026-12-22 12:30', who: '👩 成员B·微信', m: '转给老公代付快递与话费平账', cat: '夫妻内部互转', raw: '¥520.00', badge: 'tag-transfer|💞 内部转账自动对冲', net: '¥0.00', paidBy: null, amtNum: 0, cls: 'row-muted' }
+    ];
+
+    let ratioA = 0.5;
+
+    function renderTableAndSplit(animate) {
+      const totalNet = 13219;
+      const paidA = 8500;
+      const paidB = 4719;
+      const shouldA = +(totalNet * ratioA).toFixed(2);
+      const shouldB = +(totalNet - shouldA).toFixed(2);
+      const diffA = +(paidA - shouldA).toFixed(2);
+
+      document.querySelectorAll('.sub-tab[data-ratio]').forEach((b) => {
+        b.classList.toggle('active', Number(b.getAttribute('data-ratio')) === ratioA);
+      });
+
+      const pctA = Math.round(ratioA * 100);
+      const pctB = 100 - pctA;
+      document.getElementById('couple-split-note').textContent =
+        '⚖️ 按 ' + pctA + ':' + pctB + ' 分摊：A应担 ¥' + shouldA.toFixed(2) + ' / B应担 ¥' + shouldB.toFixed(2);
+
+      const pill = document.getElementById('settle-action-pill');
+      if (diffA > 0) {
+        pill.textContent = '✅ 平账结论：成员B 补给成员A（或共同小金库）¥' + diffA.toFixed(2) + ' 即一分不差平账！';
+      } else if (diffA < 0) {
+        pill.textContent = '✅ 平账结论：成员A 补给成员B（或共同小金库）¥' + Math.abs(diffA).toFixed(2) + ' 即完全平账！';
+      } else {
+        pill.textContent = '🎉 双方垫付刚好完全相等，无需补差！';
+      }
+
+      document.getElementById('couple-tbody').innerHTML = ROWS.map((r) => {
+        const [bCls, bTxt] = r.badge.split('|');
+        return '<tr class="' + r.cls + '">' +
+          '<td class="num">' + r.t + '</td>' +
+          '<td>' + r.who + '</td>' +
+          '<td><strong>' + r.m + '</strong></td>' +
+          '<td>' + r.cat + '</td>' +
+          '<td class="num">' + r.raw + '</td>' +
+          '<td><span class="tag ' + bCls + '">' + bTxt + '</span></td>' +
+          '<td class="num" style="font-weight:800;color:#047857;">' + r.net + '</td>' +
+        '</tr>';
+      }).join('');
+
+      if (animate) {
+        document.getElementById('couple-stage').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    document.getElementById('btn-run-couple-demo').addEventListener('click', () => renderTableAndSplit(true));
+    document.querySelectorAll('.sub-tab[data-ratio]').forEach((b) => {
+      b.addEventListener('click', () => {
+        ratioA = Number(b.getAttribute('data-ratio'));
+        renderTableAndSplit(false);
+      });
+    });
+
+    document.getElementById('btn-download-couple-csv').addEventListener('click', () => {
+      const header = ['时间', '付款人账户', '消费或转账明细', '家庭分类', '原始金额', '合账判定', '计入家庭净开支'];
+      const lines = [header.join(',')].concat(
+        ROWS.map((r) => [r.t, r.who, '"' + r.m + '"', r.cat, r.raw, '"' + r.badge.split('|')[1] + '"', r.net].join(','))
+      );
+      const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = '账单净界-夫妻4账户合账对冲与平账样表.csv';
+      a.click();
+    });
+
+    const input = document.getElementById('couple-csv-input');
+    const outBox = document.getElementById('couple-local-result');
+    const dz = document.getElementById('couple-dropzone');
+
+    async function handleCoupleFiles(files) {
+      if (!files || !files.length) return;
+      try {
+        let totalRows = 0;
+        let transferHits = 0;
+        let refundHits = 0;
+        let fileNames = [];
+        for (const f of Array.from(files).slice(0, 6)) {
+          fileNames.push(f.name);
+          const buf = await f.arrayBuffer();
+          let txt = '';
+          try { txt = new TextDecoder('utf-8', { fatal: true }).decode(new Uint8Array(buf)); }
+          catch (_) { txt = new TextDecoder('gb18030').decode(new Uint8Array(buf)); }
+          const lines = txt.split(/\r?\n/).filter((l) => l.includes(','));
+          for (const l of lines) {
+            totalRows++;
+            if (/转账|红包|亲情卡/.test(l)) transferHits++;
+            if (/退款|退货/.test(l)) refundHits++;
+          }
+        }
+        outBox.style.display = 'block';
+        outBox.innerHTML =
+          '<div style="padding:14px;border-radius:12px;background:#ecfdf5;border:1px solid #6ee7b7;">' +
+            '<div style="font-weight:800;color:#047857;">🎉 本地读取成功（共 ' + fileNames.length + ' 份账单文件，零网络上传）：' + fileNames.join(' + ') + '</div>' +
+            '<div style="font-size:13.5px;color:#1e293b;margin-top:6px;">快速扫描到 <strong class="num">' + totalRows + '</strong> 行记录，其中疑似内部转账/红包流水 <strong class="num" style="color:#d97706;">' + transferHits + '</strong> 笔、退货退款流水 <strong class="num" style="color:#2563eb;">' + refundHits + '</strong> 笔！</div>' +
+            '<div style="margin-top:10px;"><button type="button" class="btn-demo" style="padding:10px 18px;font-size:14px;" data-open-cro="FLAGSHIP">💑 扫码获取夫妻合账旗舰包一键精确对冲导出（¥14.90）→</button></div>' +
+          '</div>';
+      } catch (_) {
+        outBox.style.display = 'block';
+        outBox.innerHTML = '<div style="padding:12px;border-radius:10px;background:#fef2f2;color:#991b1b;font-size:13px;">请拖入解压后的微信/支付宝 CSV 账单文件试跑。</div>';
+      }
+    }
+
+    input.addEventListener('change', (e) => handleCoupleFiles(e.target.files));
+    dz.addEventListener('dragover', (e) => e.preventDefault());
+    dz.addEventListener('drop', (e) => { e.preventDefault(); handleCoupleFiles(e.dataTransfer.files); });
+
+    renderTableAndSplit(false);
+  })();
+  </script>
+  
+<!-- AH_CRO_DRAWER_START -->
+<style id="ah-cro-drawer-styles">
+  .ah-cro-backdrop {
+    position: fixed; inset: 0; z-index: 2147483000;
+    background: rgba(15, 23, 42, 0.68);
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    display: flex; align-items: center; justify-content: flex-end;
+    opacity: 0; visibility: hidden; pointer-events: none;
+    transition: opacity 0.22s ease, visibility 0.22s ease;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  .ah-cro-backdrop.open { opacity: 1; visibility: visible; pointer-events: auto; }
+  .ah-cro-panel {
+    width: 100%; max-width: 480px; height: 100%; max-height: 100vh;
+    overflow-y: auto; background: #ffffff; color: #0f172a;
+    box-shadow: -16px 0 48px rgba(15, 23, 42, 0.28);
+    padding: 22px 22px 32px; box-sizing: border-box;
+    transform: translateX(100%);
+    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .ah-cro-backdrop.open .ah-cro-panel { transform: translateX(0); }
+  .ah-cro-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; border-bottom: 1px solid #e2e8f0; padding-bottom: 12px; }
+  .ah-cro-head-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: #047857; background: #ecfdf5; border: 1px solid #a7f3d0; padding: 3px 10px; border-radius: 999px; margin-bottom: 6px; }
+  .ah-cro-head h3 { margin: 0; font-size: 18px; font-weight: 800; color: #0f172a; line-height: 1.35; }
+  .ah-cro-close {
+    flex-shrink: 0; width: 34px; height: 34px; border-radius: 999px;
+    border: 1px solid #cbd5e1; background: #f8fafc; color: #334155;
+    font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+  }
+  .ah-cro-close:hover { background: #fee2e2; color: #b91c1c; border-color: #fca5a5; }
+  .ah-cro-sku-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .ah-cro-sku-tab {
+    border: 1.5px solid #e2e8f0; background: #f8fafc; border-radius: 12px;
+    padding: 9px 8px; cursor: pointer; text-align: center; transition: all 0.16s ease;
+  }
+  .ah-cro-sku-tab:hover { border-color: #94a3b8; }
+  .ah-cro-sku-tab.active { border-color: #059669; background: #ecfdf5; box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.14); }
+  .ah-cro-sku-tab .st-price { font-size: 17px; font-weight: 800; color: #0f172a; font-variant-numeric: tabular-nums; }
+  .ah-cro-sku-tab.active .st-price { color: #047857; }
+  .ah-cro-sku-tab .st-name { font-size: 11.5px; font-weight: 700; color: #475569; margin-top: 2px; line-height: 1.25; }
+  .ah-cro-sku-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 12px 14px; }
+  .ah-cro-sku-title { font-size: 14px; font-weight: 800; color: #0f172a; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .ah-cro-sku-perks { margin: 8px 0 0; padding-left: 0; list-style: none; font-size: 12.5px; color: #334155; display: flex; flex-direction: column; gap: 5px; }
+  .ah-cro-ch-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .ah-cro-ch-btn {
+    padding: 10px 10px; border-radius: 11px; border: 1.5px solid #cbd5e1;
+    background: #ffffff; cursor: pointer; font-weight: 700; font-size: 13px; color: #334155;
+    display: flex; align-items: center; justify-content: center; gap: 6px; transition: all 0.15s;
+  }
+  .ah-cro-ch-btn.active-xy { border-color: #d97706; background: #fffbeb; color: #92400e; box-shadow: 0 2px 8px rgba(217, 119, 6, 0.14); }
+  .ah-cro-ch-btn.active-afd { border-color: #7c3aed; background: #f5f3ff; color: #5b21b6; box-shadow: 0 2px 8px rgba(124, 58, 237, 0.14); }
+  .ah-cro-qr-card {
+    border: 1.5px solid #a7f3d0; background: linear-gradient(180deg, #f0fdf4 0%, #ffffff 100%);
+    border-radius: 16px; padding: 16px; text-align: center;
+  }
+  .ah-cro-qr-card[data-channel="afdian"] {
+    border-color: #ddd6fe; background: linear-gradient(180deg, #f5f3ff 0%, #ffffff 100%);
+  }
+  .ah-cro-qr-tag { font-size: 12px; font-weight: 800; color: #047857; margin-bottom: 8px; }
+  .ah-cro-qr-card[data-channel="afdian"] .ah-cro-qr-tag { color: #6d28d9; }
+  .ah-cro-qr-svg {
+    display: inline-flex; align-items: center; justify-content: center;
+    background: #ffffff; padding: 10px; border-radius: 14px;
+    border: 1px solid #cbd5e1; box-shadow: 0 8px 22px rgba(15, 23, 42, 0.08);
+    min-width: 176px; min-height: 176px;
+  }
+  .ah-cro-qr-hint { font-size: 12.5px; color: #334155; margin-top: 10px; line-height: 1.5; }
+  .ah-cro-cta-stack { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+  .ah-cro-primary-link {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    width: 100%; padding: 12px 16px; border-radius: 12px; text-decoration: none;
+    font-weight: 800; font-size: 14.5px; color: #ffffff; background: #059669;
+    box-shadow: 0 6px 16px rgba(5, 150, 105, 0.25); box-sizing: border-box;
+    transition: transform 0.14s ease, background 0.14s ease;
+  }
+  .ah-cro-primary-link:hover { background: #047857; transform: translateY(-1px); }
+  .ah-cro-copy-btn {
+    width: 100%; padding: 10px 14px; border-radius: 10px; border: 1px solid #cbd5e1;
+    background: #ffffff; color: #1e293b; font-weight: 700; font-size: 13px; cursor: pointer;
+  }
+  .ah-cro-copy-btn:hover { background: #f1f5f9; }
+  .ah-cro-trust {
+    border-radius: 12px; background: #f8fafc; border: 1px dashed #cbd5e1;
+    padding: 11px 13px; font-size: 12px; color: #475569; line-height: 1.6;
+  }
+  .ah-cro-fab {
+    position: fixed; right: 18px; bottom: 18px; z-index: 2147482000;
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 12px 18px; border-radius: 999px; border: none; cursor: pointer;
+    background: linear-gradient(135deg, #059669 0%, #0f766e 100%);
+    color: #ffffff; font-size: 14px; font-weight: 800;
+    box-shadow: 0 12px 28px rgba(5, 150, 105, 0.36);
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+  }
+  .ah-cro-fab:hover { transform: translateY(-2px); box-shadow: 0 16px 34px rgba(5, 150, 105, 0.46); }
+  @media (max-width: 600px) {
+    .ah-cro-panel { max-width: 100%; padding: 18px 16px 28px; }
+    .ah-cro-fab { right: 12px; bottom: 12px; padding: 10px 15px; font-size: 13px; }
+  }
+</style>
+
+<button type="button" class="ah-cro-fab" id="ah-cro-fab-btn" data-open-cro="FLAGSHIP">
+  🛒 闲鱼 / 爱发电扫码秒发（¥4.9 起）
+</button>
+
+<div class="ah-cro-backdrop" id="ah-cro-drawer" role="dialog" aria-modal="true" aria-labelledby="ah-cro-drawer-title">
+  <div class="ah-cro-panel">
+    <div class="ah-cro-head">
+      <div>
+        <div class="ah-cro-head-badge">🛡️ 先验后买 · 100% 本地离线买断 · 零月费</div>
+        <h3 id="ah-cro-drawer-title">获取「账单净界 BillMergeSafe」无限制离线完整版</h3>
+      </div>
+      <button type="button" class="ah-cro-close" id="ah-cro-close-btn" aria-label="关闭收银抽屉">✕</button>
+    </div>
+
+    <div class="ah-cro-sku-tabs" id="ah-cro-sku-tabs"></div>
+
+    <div class="ah-cro-sku-box">
+      <div class="ah-cro-sku-title">
+        <span id="ah-cro-sku-name"></span>
+        <span id="ah-cro-sku-price" style="color:#047857;font-size:18px;font-variant-numeric:tabular-nums;"></span>
+      </div>
+      <div id="ah-cro-sku-badge" style="font-size:11.5px;color:#b45309;font-weight:700;margin-top:3px;"></div>
+      <ul class="ah-cro-sku-perks" id="ah-cro-sku-perks"></ul>
+    </div>
+
+    <div>
+      <div style="font-size:12px;font-weight:700;color:#475569;margin-bottom:6px;">选择您顺手的国内担保获取方式（免折腾登录）：</div>
+      <div class="ah-cro-ch-tabs">
+        <button type="button" class="ah-cro-ch-btn active-xy" id="ah-ch-xianyu-btn">🐟 闲鱼担保扫码（首选）</button>
+        <button type="button" class="ah-cro-ch-btn" id="ah-ch-afdian-btn">⚡ 爱发电微信/支付宝</button>
+      </div>
+    </div>
+
+    <div class="ah-cro-qr-card" id="ah-cro-qr-card" data-channel="xianyu">
+      <div class="ah-cro-qr-tag" id="ah-cro-qr-tag">📱 打开手机「闲鱼 App」或「支付宝」扫一扫 · 3 秒免电脑登录直拍</div>
+      <div class="ah-cro-qr-svg" id="ah-cro-qr-svg"></div>
+      <div class="ah-cro-qr-hint" id="ah-cro-qr-hint">享支付宝官方担保与闲鱼「描述不符包退」保障，拍下后私信极速发完整离线包！</div>
+      <div class="ah-cro-cta-stack">
+        <a href="https://www.goofish.com/item?id=1112043478551" target="_blank" rel="noopener noreferrer" class="ah-cro-primary-link" id="ah-cro-direct-link">
+          🚀 直接打开商品页拍下 →
+        </a>
+        <button type="button" class="ah-cro-copy-btn" id="ah-cro-copy-url-btn">📋 复制购买直链（发微信/手机打开）</button>
+      </div>
+    </div>
+
+    <div class="ah-cro-trust">
+      <strong>🔒 隐私与售后郑重承诺：</strong><br>
+      1. 交付独立单文件离线网页工具包，Windows 与苹果 Mac 浏览器双击即开，<strong>拔掉网线也能永久无限次用</strong>，账单绝不上传任何服务器。<br>
+      2. 每日 08:00–次日 02:00 高频在线极速发货；若您的电脑打不开或格式真不兼容，随时联系包跑通或爽快全额退！
+      <div style="margin-top:6px;font-size:11.5px;color:#64748b;">
+        海外用户通道：<a href="https://changfubai.gumroad.com" target="_blank" rel="noopener noreferrer" style="color:#0f766e;font-weight:700;">Gumroad 国际版直达 →</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script id="ah-cro-drawer-script">
+(function initAutonomyOfflineQr(globalScope) {
+  // ISO/IEC 18004 Error Correction Level M tables for Versions 1..10
+  // Format: [version, totalCodewords, ecPerBlock, g1Blocks, g1Data, g2Blocks, g2Data, alignCenters]
+  const QR_V_TABLE = [
+    null,
+    [1, 26, 10, 1, 16, 0, 0, []],
+    [2, 44, 16, 1, 28, 0, 0, [6, 18]],
+    [3, 70, 26, 1, 44, 0, 0, [6, 22]],
+    [4, 100, 18, 2, 32, 0, 0, [6, 26]],
+    [5, 134, 24, 2, 43, 0, 0, [6, 30]],
+    [6, 172, 16, 4, 27, 0, 0, [6, 34]],
+    [7, 196, 18, 4, 31, 0, 0, [6, 22, 38]],
+    [8, 242, 22, 2, 38, 2, 39, [6, 24, 42]],
+    [9, 292, 22, 3, 36, 2, 37, [6, 26, 46]],
+    [10, 346, 26, 4, 43, 1, 44, [6, 28, 50]],
+  ];
+
+  // GF(256) exp/log tables with primitive polynomial 0x11D
+  const GF_EXP = new Uint8Array(512);
+  const GF_LOG = new Uint8Array(256);
+  (function initGf() {
+    let x = 1;
+    for (let i = 0; i < 255; i++) {
+      GF_EXP[i] = x;
+      GF_LOG[x] = i;
+      x <<= 1;
+      if (x & 0x100) x ^= 0x11d;
+    }
+    for (let i = 255; i < 512; i++) GF_EXP[i] = GF_EXP[i - 255];
+  })();
+
+  function gfMul(a, b) {
+    if (a === 0 || b === 0) return 0;
+    return GF_EXP[GF_LOG[a] + GF_LOG[b]];
+  }
+
+  function rsGeneratorPoly(degree) {
+    let poly = new Uint8Array([1]);
+    for (let i = 0; i < degree; i++) {
+      const next = new Uint8Array(poly.length + 1);
+      const root = GF_EXP[i];
+      for (let j = 0; j < poly.length; j++) {
+        next[j] ^= poly[j];
+        next[j + 1] ^= gfMul(poly[j], root);
+      }
+      poly = next;
+    }
+    return poly;
+  }
+
+  function rsComputeRemainder(data, ecLen) {
+    const gen = rsGeneratorPoly(ecLen);
+    const rem = new Uint8Array(ecLen);
+    for (let i = 0; i < data.length; i++) {
+      const factor = data[i] ^ rem[0];
+      for (let j = 0; j < ecLen - 1; j++) rem[j] = rem[j + 1];
+      rem[ecLen - 1] = 0;
+      if (factor !== 0) {
+        for (let j = 0; j < ecLen; j++) {
+          rem[j] ^= gfMul(gen[j + 1], factor);
+        }
+      }
+    }
+    return rem;
+  }
+
+  function toUtf8Bytes(str) {
+    if (typeof TextEncoder !== 'undefined') {
+      return new TextEncoder().encode(String(str || ''));
+    }
+    const raw = unescape(encodeURIComponent(String(str || '')));
+    const out = new Uint8Array(raw.length);
+    for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+    return out;
+  }
+
+  function selectVersion(byteLen) {
+    for (let v = 1; v <= 10; v++) {
+      const spec = QR_V_TABLE[v];
+      const dataCodewords = spec[3] * spec[4] + spec[5] * spec[6];
+      const countBits = v <= 9 ? 8 : 16;
+      const neededBits = 4 + countBits + byteLen * 8;
+      if (neededBits <= dataCodewords * 8) return v;
+    }
+    throw new Error('QR payload exceeds supported Version 10-M capacity (213 bytes)');
+  }
+
+  function buildCodewords(bytes, version) {
+    const spec = QR_V_TABLE[version];
+    const ecPerBlock = spec[2];
+    const g1Blocks = spec[3];
+    const g1Data = spec[4];
+    const g2Blocks = spec[5];
+    const g2Data = spec[6];
+    const totalDataCodewords = g1Blocks * g1Data + g2Blocks * g2Data;
+
+    // Bit buffer
+    const bits = [];
+    const pushBits = (val, len) => {
+      for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1);
+    };
+    // Byte mode indicator = 0100
+    pushBits(0x4, 4);
+    pushBits(bytes.length, version <= 9 ? 8 : 16);
+    for (let i = 0; i < bytes.length; i++) pushBits(bytes[i], 8);
+
+    const maxBits = totalDataCodewords * 8;
+    const termLen = Math.min(4, maxBits - bits.length);
+    pushBits(0, termLen);
+    while (bits.length % 8 !== 0) bits.push(0);
+
+    const dataBytes = new Uint8Array(totalDataCodewords);
+    let idx = 0;
+    for (let i = 0; i < bits.length; i += 8) {
+      let b = 0;
+      for (let j = 0; j < 8; j++) b = (b << 1) | bits[i + j];
+      dataBytes[idx++] = b;
+    }
+    const padSeq = [0xec, 0x11];
+    let padIdx = 0;
+    while (idx < totalDataCodewords) {
+      dataBytes[idx++] = padSeq[padIdx & 1];
+      padIdx++;
+    }
+
+    // Split into RS blocks
+    const dataBlocks = [];
+    const ecBlocks = [];
+    let offset = 0;
+    for (let b = 0; b < g1Blocks; b++) {
+      const blk = dataBytes.subarray(offset, offset + g1Data);
+      offset += g1Data;
+      dataBlocks.push(blk);
+      ecBlocks.push(rsComputeRemainder(blk, ecPerBlock));
+    }
+    for (let b = 0; b < g2Blocks; b++) {
+      const blk = dataBytes.subarray(offset, offset + g2Data);
+      offset += g2Data;
+      dataBlocks.push(blk);
+      ecBlocks.push(rsComputeRemainder(blk, ecPerBlock));
+    }
+
+    // Interleave data codewords, then EC codewords
+    const out = [];
+    const maxDataLen = Math.max(g1Data, g2Data);
+    for (let i = 0; i < maxDataLen; i++) {
+      for (let b = 0; b < dataBlocks.length; b++) {
+        if (i < dataBlocks[b].length) out.push(dataBlocks[b][i]);
+      }
+    }
+    for (let i = 0; i < ecPerBlock; i++) {
+      for (let b = 0; b < ecBlocks.length; b++) {
+        out.push(ecBlocks[b][i]);
+      }
+    }
+    return new Uint8Array(out);
+  }
+
+  function calcFormatBits(mask) {
+    // EC Level M = 00
+    const data = (0x0 << 3) | (mask & 0x7);
+    let rem = data << 10;
+    for (let i = 14; i >= 10; i--) {
+      if ((rem >>> i) & 1) rem ^= 0x537 << (i - 10);
+    }
+    return ((data << 10) | rem) ^ 0x5412;
+  }
+
+  function calcVersionBits(version) {
+    let rem = version << 12;
+    for (let i = 17; i >= 12; i--) {
+      if ((rem >>> i) & 1) rem ^= 0x1f25 << (i - 12);
+    }
+    return (version << 12) | rem;
+  }
+
+  function evalMaskCond(mask, r, c) {
+    switch (mask) {
+      case 0: return (r + c) % 2 === 0;
+      case 1: return r % 2 === 0;
+      case 2: return c % 3 === 0;
+      case 3: return (r + c) % 3 === 0;
+      case 4: return (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0;
+      case 5: return ((r * c) % 2) + ((r * c) % 3) === 0;
+      case 6: return (((r * c) % 2) + ((r * c) % 3)) % 2 === 0;
+      case 7: return (((r + c) % 2) + ((r * c) % 3)) % 2 === 0;
+      default: return false;
+    }
+  }
+
+  function computePenalty(mat, size) {
+    let penalty = 0;
+    // Rule 1: adjacent modules in row/col
+    for (let r = 0; r < size; r++) {
+      let runColor = mat[r][0], runLen = 1;
+      for (let c = 1; c < size; c++) {
+        if (mat[r][c] === runColor) {
+          runLen++;
+        } else {
+          if (runLen >= 5) penalty += 3 + (runLen - 5);
+          runColor = mat[r][c];
+          runLen = 1;
+        }
+      }
+      if (runLen >= 5) penalty += 3 + (runLen - 5);
+    }
+    for (let c = 0; c < size; c++) {
+      let runColor = mat[0][c], runLen = 1;
+      for (let r = 1; r < size; r++) {
+        if (mat[r][c] === runColor) {
+          runLen++;
+        } else {
+          if (runLen >= 5) penalty += 3 + (runLen - 5);
+          runColor = mat[r][c];
+          runLen = 1;
+        }
+      }
+      if (runLen >= 5) penalty += 3 + (runLen - 5);
+    }
+    // Rule 2: 2x2 blocks of same color
+    for (let r = 0; r < size - 1; r++) {
+      for (let c = 0; c < size - 1; c++) {
+        const v = mat[r][c];
+        if (v === mat[r][c + 1] && v === mat[r + 1][c] && v === mat[r + 1][c + 1]) {
+          penalty += 3;
+        }
+      }
+    }
+    // Rule 3: finder-like 1:1:3:1:1 patterns
+    const patA = [1, 0, 1, 1, 1, 0, 1, 0, 0, 0, 0];
+    const patB = [0, 0, 0, 0, 1, 0, 1, 1, 1, 0, 1];
+    for (let r = 0; r < size; r++) {
+      for (let c = 0; c <= size - 11; c++) {
+        let mA = true, mB = true;
+        for (let k = 0; k < 11; k++) {
+          if (mat[r][c + k] !== patA[k]) mA = false;
+          if (mat[r][c + k] !== patB[k]) mB = false;
+        }
+        if (mA || mB) penalty += 40;
+      }
+    }
+    for (let c = 0; c < size; c++) {
+      for (let r = 0; r <= size - 11; r++) {
+        let mA = true, mB = true;
+        for (let k = 0; k < 11; k++) {
+          if (mat[r + k][c] !== patA[k]) mA = false;
+          if (mat[r + k][c] !== patB[k]) mB = false;
+        }
+        if (mA || mB) penalty += 40;
+      }
+    }
+    // Rule 4: dark ratio balance
+    let dark = 0;
+    for (let r = 0; r < size; r++) {
+      for (let c = 0; c < size; c++) dark += mat[r][c];
+    }
+    const pct = (dark * 100) / (size * size);
+    const k = Math.floor(Math.abs(pct - 50) / 5);
+    penalty += k * 10;
+    return penalty;
+  }
+
+  function encodeMatrix(text) {
+    const bytes = toUtf8Bytes(text);
+    const version = selectVersion(bytes.length);
+    const size = version * 4 + 17;
+    const codewords = buildCodewords(bytes, version);
+
+    const modules = Array.from({ length: size }, () => new Uint8Array(size));
+    const isFunc = Array.from({ length: size }, () => new Uint8Array(size));
+
+    const setFunc = (r, c, val) => {
+      if (r >= 0 && r < size && c >= 0 && c < size) {
+        modules[r][c] = val ? 1 : 0;
+        isFunc[r][c] = 1;
+      }
+    };
+
+    // 1. Finder patterns + 1-module white separator
+    const drawFinder = (top, left) => {
+      for (let dr = -1; dr <= 7; dr++) {
+        for (let dc = -1; dc <= 7; dc++) {
+          const r = top + dr, c = left + dc;
+          if (r < 0 || r >= size || c < 0 || c >= size) continue;
+          const inOuter = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
+          const isDark =
+            inOuter &&
+            (dr === 0 || dr === 6 || dc === 0 || dc === 6 || (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4));
+          setFunc(r, c, isDark ? 1 : 0);
+        }
+      }
+    };
+    drawFinder(0, 0);
+    drawFinder(0, size - 7);
+    drawFinder(size - 7, 0);
+
+    // 2. Alignment patterns
+    const centers = QR_V_TABLE[version][7];
+    for (let i = 0; i < centers.length; i++) {
+      for (let j = 0; j < centers.length; j++) {
+        const cr = centers[i], cc = centers[j];
+        if (isFunc[cr][cc]) continue;
+        for (let dr = -2; dr <= 2; dr++) {
+          for (let dc = -2; dc <= 2; dc++) {
+            const dist = Math.max(Math.abs(dr), Math.abs(dc));
+            setFunc(cr + dr, cc + dc, dist !== 1 ? 1 : 0);
+          }
+        }
+      }
+    }
+
+    // 3. Timing patterns
+    for (let i = 8; i < size - 8; i++) {
+      if (!isFunc[6][i]) setFunc(6, i, i % 2 === 0 ? 1 : 0);
+      if (!isFunc[i][6]) setFunc(i, 6, i % 2 === 0 ? 1 : 0);
+    }
+
+    // 4. Reserve Format Info & Dark Module
+    for (let i = 0; i <= 8; i++) {
+      if (!isFunc[8][i]) setFunc(8, i, 0);
+      if (!isFunc[i][8]) setFunc(i, 8, 0);
+    }
+    for (let i = 0; i < 8; i++) {
+      setFunc(8, size - 1 - i, 0);
+      setFunc(size - 1 - i, 8, 0);
+    }
+    setFunc(size - 8, 8, 1);
+
+    // 5. Version Information (for v >= 7)
+    if (version >= 7) {
+      const vBits = calcVersionBits(version);
+      for (let b = 0; b < 18; b++) {
+        const bit = (vBits >>> b) & 1;
+        const r = Math.floor(b / 3);
+        const c = size - 11 + (b % 3);
+        setFunc(r, c, bit);
+        setFunc(c, r, bit);
+      }
+    }
+
+    // 6. Place data + EC bits in standard upward/downward 2-column zigzag
+    let bitIdx = 0;
+    const totalBits = codewords.length * 8;
+    let upward = true;
+    for (let right = size - 1; right >= 1; right -= 2) {
+      if (right === 6) right = 5;
+      for (let step = 0; step < size; step++) {
+        const r = upward ? size - 1 - step : step;
+        for (let dx = 0; dx < 2; dx++) {
+          const c = right - dx;
+          if (isFunc[r][c]) continue;
+          let bit = 0;
+          if (bitIdx < totalBits) {
+            bit = (codewords[bitIdx >>> 3] >>> (7 - (bitIdx & 7))) & 1;
+            bitIdx++;
+          }
+          modules[r][c] = bit;
+        }
+      }
+      upward = !upward;
+    }
+
+    const writeFormat = (mat, mask) => {
+      const fBits = calcFormatBits(mask);
+      // Copy 1 (top-left)
+      const tlCoords = [
+        [8, 0], [8, 1], [8, 2], [8, 3], [8, 4], [8, 5], [8, 7], [8, 8],
+        [7, 8], [5, 8], [4, 8], [3, 8], [2, 8], [1, 8], [0, 8],
+      ];
+      for (let i = 0; i < 15; i++) {
+        const bit = (fBits >>> (14 - i)) & 1;
+        mat[tlCoords[i][0]][tlCoords[i][1]] = bit;
+      }
+      // Copy 2 (bottom-left + top-right)
+      for (let i = 0; i < 7; i++) {
+        mat[size - 1 - i][8] = (fBits >>> (14 - i)) & 1;
+      }
+      for (let i = 0; i < 8; i++) {
+        mat[8][size - 8 + i] = (fBits >>> (7 - i)) & 1;
+      }
+    };
+
+    // 7. Evaluate all 8 masks and pick lowest penalty
+    let bestMask = 0;
+    let bestPenalty = Infinity;
+    let bestMat = null;
+    for (let mask = 0; mask < 8; mask++) {
+      const cand = modules.map((row) => new Uint8Array(row));
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          if (!isFunc[r][c] && evalMaskCond(mask, r, c)) {
+            cand[r][c] ^= 1;
+          }
+        }
+      }
+      writeFormat(cand, mask);
+      const pen = computePenalty(cand, size);
+      if (pen < bestPenalty) {
+        bestPenalty = pen;
+        bestMask = mask;
+        bestMat = cand;
+      }
+    }
+
+    return {
+      version,
+      ecLevel: 'M',
+      mask: bestMask,
+      size,
+      modules: bestMat,
+    };
+  }
+
+  function renderSvg(text, opts) {
+    const o = opts || {};
+    const margin = Number.isFinite(o.margin) ? o.margin : 4;
+    const fg = o.fg || '#0f172a';
+    const bg = o.bg || '#ffffff';
+    const px = Number.isFinite(o.size) ? o.size : 220;
+    const qr = encodeMatrix(text);
+    const dim = qr.size + margin * 2;
+    const cmds = [];
+    for (let r = 0; r < qr.size; r++) {
+      let c = 0;
+      while (c < qr.size) {
+        if (qr.modules[r][c] === 1) {
+          const start = c;
+          while (c < qr.size && qr.modules[r][c] === 1) c++;
+          cmds.push('M' + (start + margin) + ' ' + (r + margin) + 'h' + (c - start) + 'v1h-' + (c - start) + 'z');
+        } else {
+          c++;
+        }
+      }
+    }
+    return (
+      '<svg xmlns="http://www.w3.org/2000/svg" width="' + px + '" height="' + px + '" viewBox="0 0 ' + dim + ' ' + dim + '" shape-rendering="crispEdges" role="img" aria-label="手机扫码直拍二维码">' +
+      '<rect width="' + dim + '" height="' + dim + '" fill="' + bg + '"/>' +
+      '<path fill="' + fg + '" d="' + cmds.join('') + '"/>' +
+      '</svg>'
+    );
+  }
+
+  globalScope.AutonomyOfflineQr = {
+    encodeMatrix,
+    renderSvg,
+    calcFormatBits,
+    calcVersionBits,
+  };
+})(typeof globalThis !== 'undefined' ? globalThis : window);
+
+(function initAhCroDrawer() {
+  if (window.__AH_CRO_DRAWER_READY__) return;
+  window.__AH_CRO_DRAWER_READY__ = true;
+
+  const CFG = {"brandName":"账单净界 BillMergeSafe","afdianUrl":"https://afdian.com/a/autonomytools","afdianLabel":"爱发电主页 24h 在线支持（微信 / 支付宝免装 App 网页直付）","gumroadUrl":"https://changfubai.gumroad.com","skus":[{"key":"PRO","badge":"🔥 90% 个人复盘首选 · 平台补贴特惠","name":"个人年度复盘完整离线版（去乱码 + 退款对冲 + 4表Excel看板）","price":"¥8.80","origPrice":"日常 ¥9.90","xianyuUrl":"https://www.goofish.com/item?id=1112043478551","perks":["电脑浏览器双击即开（苹果 Mac / Windows 通用，断网可用零上传）","不限账单条数、不限月份，自动修好支付宝导出 CSV 满屏中文乱码","自动核销跨天退货退款 + 剥离零钱通/余额宝/还信用卡“假支出”","一键导出 4 张表的年度分类汇总 Excel 账本 + 钱迹 / 随手记标准导入表"]},{"key":"FLAGSHIP","badge":"💑 夫妻 / 情侣合账爆款","name":"夫妻家庭双人合账对冲旗舰包（含 2027 家庭收支预算规划表）","price":"¥14.90","origPrice":"原价 ¥29.90","xianyuUrl":"https://www.goofish.com/item?id=1111065603049","perks":["包含个人完整版全部功能，支持同时拖入夫妻双方 4 份微信+支付宝账单","自动识别并剔除夫妻互相转生活费、发 520/节日红包的重复记账金额","支持 50/50 AA 平摊或按收入比例一键算出家庭共同开支分摊明细","额外附赠《2027 个人与家庭年度收支预算储蓄率复盘看板.xlsx》全套模板"]},{"key":"STARTER","badge":"⚡ 记账 App 导入尝鲜卡","name":"钱迹 / 随手记免乱码标准转换破冰卡","price":"¥4.90","origPrice":"一杯水钱永久买断","xianyuUrl":"https://www.goofish.com/item?id=1112043686703","perks":["自动修复支付宝/微信原始账单乱码并剔除顶部 20 多行说明废话","一键转换成钱迹、随手记可直接识别的标准 UTF-8 导入表格","一次买断永久保存在自己电脑里随时用，无任何按月续费套路"]}]};
+  let activeSkuKey = "FLAGSHIP";
+  let activeChannel = 'xianyu';
+
+  const drawer = document.getElementById('ah-cro-drawer');
+  const tabsHost = document.getElementById('ah-cro-sku-tabs');
+  const nameEl = document.getElementById('ah-cro-sku-name');
+  const priceEl = document.getElementById('ah-cro-sku-price');
+  const badgeEl = document.getElementById('ah-cro-sku-badge');
+  const perksEl = document.getElementById('ah-cro-sku-perks');
+  const qrCard = document.getElementById('ah-cro-qr-card');
+  const qrTag = document.getElementById('ah-cro-qr-tag');
+  const qrSvg = document.getElementById('ah-cro-qr-svg');
+  const qrHint = document.getElementById('ah-cro-qr-hint');
+  const directLink = document.getElementById('ah-cro-direct-link');
+  const copyBtn = document.getElementById('ah-cro-copy-url-btn');
+  const xyBtn = document.getElementById('ah-ch-xianyu-btn');
+  const afdBtn = document.getElementById('ah-ch-afdian-btn');
+
+  function getActiveSku() {
+    return CFG.skus.find((s) => s.key === activeSkuKey) || CFG.skus[0];
+  }
+
+  function getTargetUrl(sku) {
+    return activeChannel === 'afdian' ? CFG.afdianUrl : sku.xianyuUrl;
+  }
+
+  function renderDrawer() {
+    const sku = getActiveSku();
+    tabsHost.innerHTML = CFG.skus.map((s) => {
+      const shortLabel = s.key === 'PRO' ? '个人完整版' : (s.key === 'FLAGSHIP' ? '夫妻合账旗舰' : '钱迹转换卡');
+      return '<button type="button" class="ah-cro-sku-tab' + (s.key === sku.key ? ' active' : '') + '" data-sku="' + s.key + '">' +
+        '<div class="st-price">' + s.price + '</div>' +
+        '<div class="st-name">' + shortLabel + '</div>' +
+      '</button>';
+    }).join('');
+
+    tabsHost.querySelectorAll('.ah-cro-sku-tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeSkuKey = btn.getAttribute('data-sku');
+        renderDrawer();
+      });
+    });
+
+    nameEl.textContent = sku.name;
+    priceEl.textContent = sku.price;
+    badgeEl.textContent = sku.badge + '（' + sku.origPrice + '）';
+    perksEl.innerHTML = sku.perks.map((p) => '<li>✅ ' + p + '</li>').join('');
+
+    xyBtn.className = 'ah-cro-ch-btn' + (activeChannel === 'xianyu' ? ' active-xy' : '');
+    afdBtn.className = 'ah-cro-ch-btn' + (activeChannel === 'afdian' ? ' active-afd' : '');
+    qrCard.setAttribute('data-channel', activeChannel);
+
+    const url = getTargetUrl(sku);
+    if (window.AutonomyOfflineQr && typeof window.AutonomyOfflineQr.renderSvg === 'function') {
+      qrSvg.innerHTML = window.AutonomyOfflineQr.renderSvg(url, {
+        size: 172,
+        margin: 3,
+        fg: activeChannel === 'afdian' ? '#3b0764' : '#0f172a',
+        bg: '#ffffff'
+      });
+    }
+    directLink.href = url;
+
+    if (activeChannel === 'xianyu') {
+      qrTag.textContent = '📱 手机「闲鱼 App / 支付宝」扫一扫 · 3 秒免登录担保直拍（' + sku.price + '）';
+      qrHint.textContent = '支付宝官方担保 + 闲鱼无忧卖保障，拍下后 1~5 分钟内私信秒发完整离线包！';
+      directLink.textContent = '🐟 打开闲鱼商品页直拍（' + sku.price + '）→';
+      directLink.style.background = '#059669';
+    } else {
+      qrTag.textContent = '⚡ 微信 / 支付宝扫码打开「爱发电」免装 App 在线支持';
+      qrHint.textContent = '无需安装闲鱼 App，网页直接微信或支付宝支持后即可私信/自动获取完整离线工具包！';
+      directLink.textContent = '⚡ 前往爱发电主页在线支持 →';
+      directLink.style.background = '#7c3aed';
+    }
+  }
+
+  function openCroDrawer(skuKey, channel) {
+    if (skuKey && CFG.skus.some((s) => s.key === skuKey)) activeSkuKey = skuKey;
+    if (channel === 'xianyu' || channel === 'afdian') activeChannel = channel;
+    renderDrawer();
+    drawer.classList.add('open');
+    document.documentElement.style.overflow = 'hidden';
+  }
+
+  function closeCroDrawer() {
+    drawer.classList.remove('open');
+    document.documentElement.style.overflow = '';
+  }
+
+  window.openAhCroDrawer = openCroDrawer;
+
+  xyBtn.addEventListener('click', () => { activeChannel = 'xianyu'; renderDrawer(); });
+  afdBtn.addEventListener('click', () => { activeChannel = 'afdian'; renderDrawer(); });
+  document.getElementById('ah-cro-close-btn').addEventListener('click', closeCroDrawer);
+  drawer.addEventListener('click', (e) => { if (e.target === drawer) closeCroDrawer(); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && drawer.classList.contains('open')) closeCroDrawer();
+  });
+
+  copyBtn.addEventListener('click', async () => {
+    const url = getTargetUrl(getActiveSku());
+    try { await navigator.clipboard.writeText(url); } catch (_) {}
+    copyBtn.textContent = '✅ 已复制购买链接！可粘贴到手机打开';
+    setTimeout(() => { copyBtn.textContent = '📋 复制购买直链（发微信/手机打开）'; }, 2200);
+  });
+
+  document.addEventListener('click', (e) => {
+    const trigger = e.target.closest('[data-open-cro]');
+    if (!trigger) return;
+    e.preventDefault();
+    const sku = trigger.getAttribute('data-open-cro') || 'FLAGSHIP';
+    const ch = trigger.getAttribute('data-cro-channel') || 'xianyu';
+    openCroDrawer(sku, ch);
+  });
+
+  renderDrawer();
+})();
+</script>
+<!-- AH_CRO_DRAWER_END -->
+
+</body>
+</html>
