@@ -1,7 +1,7 @@
 # 账单净界 BillMergeSafe — 微信支付宝账单本地隐私合并、退款对冲与记账转换器
 
-- 🌐 **在线免费体验站（限预览前 50 条 · 100% 本地浏览器内存运算零上传）**：[https://changfubai.github.io/bill-merge-safe/](https://changfubai.github.io/bill-merge-safe/)
-- 📦 **获取无条数限制离线单文件完整版**：[https://changfubai.github.io/bill-merge-safe/#buy](https://changfubai.github.io/bill-merge-safe/#buy)
+- 🌐 **在线免费体验站（限预览前 50 条 · 100% 本地浏览器内存运算零上传）**：[https://localfirstdev.site/bill-merge-safe/](https://localfirstdev.site/bill-merge-safe/)
+- 📦 **获取无条数限制离线单文件完整版**：[https://localfirstdev.site/bill-merge-safe/#buy](https://localfirstdev.site/bill-merge-safe/#buy)
 
 ## 四大核心能力
 1. **原生 GB18030 解码与全格式直读**：自动消除支付宝 CSV 中文乱码，原生直读微信导出 CSV / XLSX，自动跳过前 16~25 行说明头。
