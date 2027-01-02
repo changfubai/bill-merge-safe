@@ -1571,6 +1571,7 @@ button:not(:disabled):active, .btn:not(:disabled):active {
 </script>
 <!-- AH1_OFFLINE_UNLOCK_BAR_END -->
 
+
   <header class="topbar">
     <div class="brand-wrap">
       <div class="brand-logo">净</div>
@@ -6462,10 +6463,14 @@ function exportMultiSheetXlsx(result, options = {}) {
     obs.observe(document.body, { childList: true, subtree: false });
   }
 
-  // 3. Inject subtle desktop scan-to-buy trust badge inside #buy pricing area if present
+  // 3. Inject subtle desktop scan-to-buy trust badge inside #buy / pricing area if present
   function addDesktopBuyHint() {
     if (isMobileViewport()) return;
-    const buySec = document.getElementById('buy');
+    const buySec =
+      document.getElementById('buy') ||
+      document.getElementById('pricing') ||
+      (document.getElementById('checkout-pro-btn') &&
+        document.getElementById('checkout-pro-btn').closest('section, .card, .pricing-card'));
     if (!buySec || buySec.querySelector('.ah-qr-buy-banner')) return;
     const banner = document.createElement('div');
     banner.className = 'ah-qr-buy-banner';
